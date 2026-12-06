@@ -13,11 +13,11 @@ O que já vem pronto:
 - **Padrões de API**: versionamento, erros no formato RFC 9457, paginação,
   autorização com Pundit e documentação OpenAPI gerada pelos testes.
 
-Stack: Rails 8.1 (modo `api_only`), Ruby 4.0, PostgreSQL, Redis e Sidekiq.
+Stack: Rails 8.1 (modo `api_only`), Ruby 4.0, PostgreSQL 18+, Redis e Sidekiq.
 
 ## Rodando localmente
 
-Requisitos: Ruby (versao em `.ruby-version`), PostgreSQL e Redis rodando.
+Requisitos: Ruby (versao em `.ruby-version`), PostgreSQL 18+ e Redis rodando.
 
 ```sh
 cp .env.example .env   # ajuste o que precisar (lido so em development)
@@ -165,7 +165,7 @@ Variaveis de ambiente:
 | Variavel | Obrigatoria | Uso |
 |---|---|---|
 | `RAILS_MASTER_KEY` | sim | conteudo de `config/credentials/production.key` |
-| `DATABASE_URL` | sim | PostgreSQL |
+| `DATABASE_URL` | sim | PostgreSQL 18 ou superior |
 | `REDIS_URL` | sim | Sidekiq e `Rails.cache` |
 | `APP_HOST` | sim | host usado nos links de e-mail |
 | `AWS_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` | sim | Active Storage (S3) |
