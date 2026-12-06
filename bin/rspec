@@ -4,11 +4,10 @@
 require 'bundler/setup'
 
 # Sem arquivos/pastas na linha de comando, roda os specs do app e das engines
-# (engines/*/spec). Com argumentos, roda so o que foi pedido.
-if ARGV.none? { |arg| !arg.start_with?('-') }
-  Dir.chdir(File.expand_path('..', __dir__)) do
-    ARGV.concat(['spec', *Dir['engines/*/spec']])
-  end
-end
+# (engines/*/spec). Com caminhos (spec/models, x_spec.rb:12), roda so eles.
+# Opcoes como `--format progress` nao contam como caminho.
+root = File.expand_path('..', __dir__)
+paths_given = ARGV.any? { |arg| !arg.start_with?('-') && File.exist?(arg.sub(/[:\[].*/, '')) }
+ARGV.concat(['spec', *Dir.chdir(root) { Dir['engines/*/spec'] }]) unless paths_given
 
 load Gem.bin_path('rspec-core', 'rspec')

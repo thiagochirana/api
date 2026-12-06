@@ -5,7 +5,7 @@ require_relative 'lib/brasil_pagamentos/version'
 Gem::Specification.new do |spec|
   spec.name = 'brasil_pagamentos'
   spec.version = BrasilPagamentos::VERSION
-  spec.authors = ['Eupresa']
+  spec.authors = ['API']
   spec.summary = 'Pagamentos Pix e cartao para Rails, independentes de gateway (Mercado Pago por padrao), ' \
                  'com recebimento de webhooks.'
   spec.required_ruby_version = '>= 4.0'

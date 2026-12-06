@@ -7,7 +7,7 @@ Identity.configure do |config|
   config.queue = :low
   # Argon2 com custo minimo nos testes (o padrao usa 64 MiB e ~100 ms por hash).
   config.argon2_options = { t_cost: 1, m_cost: 3, p_cost: 1 } if Rails.env.test?
-  config.two_factor_issuer = ENV.fetch('APP_NAME', 'Eupresa')
+  config.two_factor_issuer = ENV.fetch('APP_NAME', 'API')
 
   # Telas do front que recebem o token do e-mail e chamam a API.
   # No app mobile, use universal links / app links para essas URLs.

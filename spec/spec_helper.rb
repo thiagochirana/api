@@ -4,9 +4,9 @@ if ENV['COVERAGE'] != 'false'
   require 'simplecov'
   SimpleCov.start 'rails' do
     enable_coverage :branch
-    add_group 'Serializers', 'app/serializers'
-    add_group 'Policies', 'app/policies'
-    add_group 'Engines', 'engines'
+    group 'Serializers', 'app/serializers'
+    group 'Policies', 'app/policies'
+    group 'Engines', 'engines'
     minimum_coverage line: 95
   end
 end

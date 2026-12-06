@@ -61,6 +61,11 @@ group :development, :test do
   gem 'rubocop-rspec_rails', require: false
 end
 
+# Carrega o .env (so em development; test e producao nao leem o arquivo).
+group :development do
+  gem 'dotenv', '~> 3.1'
+end
+
 group :test do
   gem 'rspec-openapi', '~> 0.37' # OPENAPI=1 bundle exec rspec -> doc/openapi.yaml
   gem 'shoulda-matchers', '~> 8.0'

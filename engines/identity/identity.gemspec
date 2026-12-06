@@ -5,7 +5,7 @@ require_relative 'lib/identity/version'
 Gem::Specification.new do |spec|
   spec.name = 'identity'
   spec.version = Identity::VERSION
-  spec.authors = ['Eupresa']
+  spec.authors = ['API']
   spec.summary = 'Autenticacao para APIs Rails: sessoes por token, confirmacao de e-mail, ' \
                  'recuperacao de senha e 2FA (TOTP).'
   spec.required_ruby_version = '>= 4.0'

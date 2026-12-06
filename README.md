@@ -1,7 +1,7 @@
 # Backend API
 
-Backend da Eupresa: uma API JSON que serve os apps (web e mobile). Também é a
-base padrão para novas APIs em Rails.
+API JSON base para novos projetos em Rails: autenticação, pagamentos e os
+padrões de uma API de produção já prontos, para começar direto pelo domínio.
 
 O que já vem pronto:
 
@@ -20,6 +20,7 @@ Stack: Rails 8.1 (modo `api_only`), Ruby 4.0, PostgreSQL, Redis e Sidekiq.
 Requisitos: Ruby (versao em `.ruby-version`), PostgreSQL e Redis rodando.
 
 ```sh
+cp .env.example .env   # ajuste o que precisar (lido so em development)
 bin/setup     # instala gems, prepara o banco e sobe o servidor
 bin/dev       # API (porta 3000) + worker Sidekiq, via Procfile.dev
 ```
@@ -32,10 +33,13 @@ Conexao com o Postgres em dev/test: usa as variaveis padrao do libpq
 ## Qualidade
 
 ```sh
-bin/ci                              # tudo o que o CI roda: rubocop, brakeman, bundler-audit, rspec
+bin/ci                              # rubocop, brakeman, bundler-audit e rspec (local)
 bin/rspec                           # testes + cobertura (coverage/index.html, minimo 95%)
 OPENAPI=1 bin/rspec spec/requests   # regenera doc/openapi.yaml a partir dos request specs
 ```
+
+No GitHub, `.github/workflows/ci.yml` roda os testes (PostgreSQL de servico)
+em todo pull request e push na `main`; o relatorio de cobertura fica nos artefatos do job.
 
 ## Convencoes da API
 
@@ -178,7 +182,7 @@ Variaveis de ambiente:
 | `EFI_PIX_KEY` | nao | chave Pix que recebe |
 | `EFI_CERTIFICATE` / `EFI_CERTIFICATE_PASSWORD` | nao | certificado da Efi (.p12 em base64 ou caminho) - so Pix |
 | `EFI_WEBHOOK_URL` / `EFI_WEBHOOK_SECRET` | nao | `https://<api>/payments/webhooks/efi` e segredo enviado como `?hmac=` |
-| `APP_NAME` | nao | nome exibido no app autenticador (padrao `Eupresa`) |
+| `APP_NAME` | nao | nome exibido no app autenticador (padrao `API`) |
 | `CORS_ORIGINS` | se houver front web | origens separadas por virgula |
 | `APP_HOSTS` | recomendado | restringe o header Host (protecao contra DNS rebinding) |
 | `SENTRY_DSN` | recomendado | rastreamento de erros |

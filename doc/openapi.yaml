@@ -1143,7 +1143,7 @@ paths:
               example:
                 data:
                   secret: ICAVIMIJGIBIFB5AIH6V36QPISALSD4Q
-                  provisioning_uri: otpauth://totp/Eupresa:user19%40example.com?secret=ICAVIMIJGIBIFB5AIH6V36QPISALSD4Q&issuer=Eupresa
+                  provisioning_uri: otpauth://totp/API:user19%40example.com?secret=ICAVIMIJGIBIFB5AIH6V36QPISALSD4Q&issuer=API
         '401':
           description: responde unauthorized em application/problem+json
           content:
