@@ -1,0 +1,90 @@
+plugins:
+  - rubocop-performance
+  - rubocop-rails
+  - rubocop-rspec
+  - rubocop-rspec_rails
+  - rubocop-factory_bot
+
+AllCops:
+  TargetRubyVersion: 4.0
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - 'bin/**/*'
+    - 'db/schema.rb'
+    - 'vendor/**/*'
+    - 'tmp/**/*'
+    - 'log/**/*'
+    - 'storage/**/*'
+
+# --- Estilo ------------------------------------------------------------------
+Style/Documentation:
+  Enabled: false
+
+Style/ClassAndModuleChildren:
+  Enabled: false
+
+Layout/LineLength:
+  Max: 120
+
+# --- Metricas ------------------------------------------------------------------
+Metrics/BlockLength:
+  Exclude:
+    - 'config/**/*'
+    - 'spec/**/*'
+
+Metrics/MethodLength:
+  Max: 15
+  Exclude:
+    - 'db/migrate/**/*'
+    - 'engines/*/db/migrate/**/*'
+
+Metrics/AbcSize:
+  Exclude:
+    - 'db/migrate/**/*'
+    - 'engines/*/db/migrate/**/*'
+
+# Argumentos nomeados (keyword) deixam chamadas longas legiveis:
+# BrasilPagamentos.card(amount:, token:, payment_method_id:, installments:, payer:...)
+Metrics/ParameterLists:
+  CountKeywordArgs: false
+
+# --- Rails ---------------------------------------------------------------------
+# Finders gerados pelo Rails (has_secure_password / generates_token_for).
+Rails/DynamicFindBy:
+  AllowedMethods:
+    - find_by_password_reset_token
+    - find_by_password_reset_token!
+    - find_by_token_for
+    - find_by_token_for!
+
+Rails/UnknownEnv:
+  Environments:
+    - production
+    - development
+    - staging
+    - test
+
+# --- RSpec ---------------------------------------------------------------------
+RSpec/ExampleLength:
+  Max: 15
+
+RSpec/MultipleExpectations:
+  Max: 5
+
+RSpec/NestedGroups:
+  Max: 4
+
+# Specs escritos em portugues.
+RSpec/ContextWording:
+  Prefixes:
+    - com
+    - sem
+    - quando
+    - autenticado
+
+# Request specs descrevem a rota ("POST /api/v1/sessions"), nao uma classe.
+RSpec/DescribeClass:
+  Exclude:
+    - 'spec/requests/**/*'
+    - 'engines/*/spec/requests/**/*'

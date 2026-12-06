@@ -1,0 +1,32 @@
+pt-BR:
+  identity:
+    errors:
+      invalid_credentials: "E-mail ou senha inválidos."
+      email_not_confirmed: "Confirme seu e-mail para continuar."
+      email_already_confirmed: "Este e-mail já foi confirmado."
+      two_factor_required: "Confirme sua identidade com o código da verificação em duas etapas."
+      two_factor_already_enabled: "A verificação em duas etapas já está ativa."
+      two_factor_not_enabled: "A verificação em duas etapas não está ativa."
+    mailer:
+      email_confirmation:
+        subject: "Confirme seu e-mail"
+        greeting: "Olá!"
+        instructions: "Para confirmar seu e-mail, acesse o link abaixo:"
+        action: "Confirmar e-mail"
+        expiration: "O link vale por %{time}."
+        ignore: "Se você não criou uma conta, ignore este e-mail."
+      password_reset:
+        subject: "Redefinição de senha"
+        greeting: "Olá!"
+        instructions: "Recebemos um pedido para redefinir sua senha. Para criar uma nova, acesse o link abaixo:"
+        action: "Redefinir senha"
+        expiration: "O link vale por %{time} e só pode ser usado uma vez."
+        ignore: "Se você não pediu a redefinição, ignore este e-mail: sua senha continua a mesma."
+  activerecord:
+    models:
+      identity/session:
+        one: "Sessão"
+        other: "Sessões"
+    attributes:
+      user:
+        password_challenge: "Senha atual"

@@ -1,0 +1,14 @@
+# Jobs recorrentes (sidekiq-cron). Carregado por config/initializers/sidekiq.rb.
+# Formato: https://github.com/sidekiq-cron/sidekiq-cron#loading-jobs-from-schedule-file
+#
+# exemplo:
+#   cron: "0 3 * * *"          # todo dia as 03:00 (fuso do servidor)
+#   class: "ExemploJob"
+#   queue: low
+#   active_job: true
+
+expired_sessions_cleanup:
+  cron: "0 4 * * *"
+  class: "Identity::ExpiredSessionsCleanupJob"
+  queue: low
+  active_job: true

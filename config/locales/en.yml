@@ -1,0 +1,10 @@
+en:
+  api:
+    errors:
+      bad_request: "The request is malformed or is missing required parameters."
+      unauthorized: "Authentication is required to access this resource."
+      forbidden: "You are not allowed to perform this action."
+      not_found: "The requested resource was not found."
+      unprocessable_content: "The submitted data is invalid."
+      too_many_requests: "Too many requests. Please try again later."
+      internal_server_error: "An unexpected error occurred."

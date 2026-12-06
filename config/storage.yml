@@ -1,0 +1,20 @@
+test:
+  service: Disk
+  root: <%= Rails.root.join("tmp/storage") %>
+
+local:
+  service: Disk
+  root: <%= Rails.root.join("storage") %>
+
+# Qualquer storage compativel com S3 (AWS, Railway Buckets, Cloudflare R2,
+# MinIO). AWS_ENDPOINT_URL so e necessario fora da AWS.
+amazon:
+  service: S3
+  access_key_id: <%= ENV["AWS_ACCESS_KEY_ID"] %>
+  secret_access_key: <%= ENV["AWS_SECRET_ACCESS_KEY"] %>
+  region: <%= ENV.fetch("AWS_REGION", "us-east-1") %>
+  bucket: <%= ENV["AWS_BUCKET"] %>
+<% if ENV["AWS_ENDPOINT_URL"].present? %>
+  endpoint: <%= ENV["AWS_ENDPOINT_URL"] %>
+  force_path_style: true
+<% end %>

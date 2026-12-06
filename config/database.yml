@@ -1,0 +1,21 @@
+# PostgreSQL. Em producao a conexao vem de DATABASE_URL (padrao do Railway,
+# Heroku, Render...). Em dev/test, as variaveis PG* do libpq sao respeitadas
+# (PGHOST, PGUSER, PGPASSWORD, PGPORT), entao nao ha credencial no arquivo.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  # Precisa cobrir o maior numero de threads que usam o banco no mesmo
+  # processo: RAILS_MAX_THREADS (Puma) ou SIDEKIQ_CONCURRENCY (Sidekiq).
+  max_connections: <%= [ENV.fetch("RAILS_MAX_THREADS", 3).to_i, ENV.fetch("SIDEKIQ_CONCURRENCY", 5).to_i].max %>
+
+development:
+  <<: *default
+  database: backend_development
+
+test:
+  <<: *default
+  database: backend_test<%= ENV["TEST_ENV_NUMBER"] %>
+
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>

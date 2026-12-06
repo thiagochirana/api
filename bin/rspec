@@ -1,0 +1,14 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'bundler/setup'
+
+# Sem arquivos/pastas na linha de comando, roda os specs do app e das engines
+# (engines/*/spec). Com argumentos, roda so o que foi pedido.
+if ARGV.none? { |arg| !arg.start_with?('-') }
+  Dir.chdir(File.expand_path('..', __dir__)) do
+    ARGV.concat(['spec', *Dir['engines/*/spec']])
+  end
+end
+
+load Gem.bin_path('rspec-core', 'rspec')

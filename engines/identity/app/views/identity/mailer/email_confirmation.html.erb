@@ -1,0 +1,5 @@
+<p><%= t('.greeting') %></p>
+<p><%= t('.instructions') %></p>
+<p><a href="<%= @url %>"><%= t('.action') %></a></p>
+<p><%= t('.expiration', time: distance_of_time_in_words(@expires_in)) %></p>
+<p><%= t('.ignore') %></p>

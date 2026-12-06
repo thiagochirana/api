@@ -1,0 +1,20 @@
+pt-BR:
+  api:
+    errors:
+      bad_request: "A requisição está malformada ou faltam parâmetros obrigatórios."
+      unauthorized: "É preciso estar autenticado para acessar este recurso."
+      forbidden: "Você não tem permissão para realizar esta ação."
+      not_found: "O recurso solicitado não foi encontrado."
+      unprocessable_content: "Os dados enviados são inválidos."
+      too_many_requests: "Muitas requisições. Tente novamente mais tarde."
+      internal_server_error: "Ocorreu um erro inesperado."
+  activerecord:
+    models:
+      user:
+        one: "Usuário"
+        other: "Usuários"
+    attributes:
+      user:
+        name: "Nome"
+        email: "E-mail"
+        password: "Senha"

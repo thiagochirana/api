@@ -1,0 +1,1707 @@
+---
+openapi: 3.2.0
+info:
+  title: Backend API
+  version: v1
+  description: Gerado a partir dos request specs (OPENAPI=1 bin/rspec spec/requests).
+servers: []
+paths:
+  "/api/v1/email_confirmation":
+    patch:
+      summary: update
+      tags:
+      - Identity::EmailConfirmation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email_confirmation:
+                  type: object
+                  properties:
+                    token:
+                      type: string
+                  required:
+                  - token
+              required:
+              - email_confirmation
+            example:
+              email_confirmation:
+                token: eyJfcmFpbHMiOnsiZGF0YSI6WzQ4MSwidXNlcjU1QGV4YW1wbGUuY29tIl0sImV4cCI6IjIwMjYtMTItMDdUMjA6NDg6MjcuNTcxWiIsInB1ciI6IlVzZXJcbmVtYWlsX2NvbmZpcm1hdGlvblxuMTcyODAwIn19--c01f553e4536c1d0fa2df8a190781b9cf5cd54bc
+      responses:
+        '204':
+          description: confirma o e-mail sem precisar estar logado
+        '422':
+          description: responde unprocessable_content em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                  errors:
+                    type: object
+                    properties:
+                      token:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                            message:
+                              type: string
+                          required:
+                          - code
+                          - message
+                    required:
+                    - token
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+                - errors
+              example:
+                type: about:blank
+                title: Unprocessable Content
+                status: 422
+                detail: Os dados enviados são inválidos.
+                instance: "/api/v1/email_confirmation"
+                request_id: 523b9f87-9180-4229-8ca2-523cb92ee16e
+                errors:
+                  token:
+                  - code: invalid
+                    message: não é válido
+    post:
+      summary: create
+      tags:
+      - Identity::EmailConfirmation
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+        example: Bearer ANZy24KsQrn2T2ToxgzVBJar8qL8PCcRh72EiEmt
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties: {}
+            example: {}
+      responses:
+        '202':
+          description: reenvia o e-mail
+        '401':
+          description: responde unauthorized em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: É preciso estar autenticado para acessar este recurso.
+                instance: "/api/v1/email_confirmation"
+                request_id: fc327e2d-aa07-4d9e-be54-fababf9e1b96
+        '409':
+          description: responde conflict em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: Este e-mail já foi confirmado.
+                instance: "/api/v1/email_confirmation"
+                request_id: 4737c89b-2e69-45cb-a9eb-9832591fde24
+  "/api/v1/me":
+    get:
+      summary: show
+      tags:
+      - Api::V1::Me
+      parameters:
+      - name: Accept-Language
+        in: header
+        required: false
+        schema:
+          type: string
+        example: fr-FR
+      - name: Authorization
+        in: header
+        required: false
+        schema:
+          type: string
+        example: Bearer FJzdDT6WAsepciaRGhgWCDZkfweFLJac2MdBzUM1
+      responses:
+        '200':
+          description: retorna um token que autentica as proximas requisicoes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      email:
+                        type: string
+                      created_at:
+                        type: string
+                      updated_at:
+                        type: string
+                      email_confirmed_at:
+                        type: 'null'
+                      two_factor_enabled:
+                        type: boolean
+                    required:
+                    - id
+                    - name
+                    - email
+                    - created_at
+                    - updated_at
+                required:
+                - data
+              example:
+                data:
+                  id: 488
+                  name: Calebe Figueira
+                  email: user62@example.com
+                  created_at: '2026-12-05T17:48:27.723-03:00'
+                  updated_at: '2026-12-05T17:48:27.723-03:00'
+                  email_confirmed_at:
+                  two_factor_enabled: false
+        '401':
+          description: cai no padrao para idioma nao suportado
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: É preciso estar autenticado para acessar este recurso.
+                instance: "/api/v1/me"
+                request_id: d1c7afc9-7961-4282-b2dc-cfeb89fbdea8
+  "/api/v1/nao-existe":
+    get:
+      summary: GET /api/v1/nao-existe
+      responses:
+        '404':
+          description: responde not_found em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: O recurso solicitado não foi encontrado.
+                instance: "/api/v1/nao-existe"
+                request_id: 6bc2b2a8-52d8-48b3-a708-c431026c5e98
+  "/api/v1/password":
+    patch:
+      summary: update
+      tags:
+      - Identity::Password
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+        example: Bearer Sek1hcqfPqmPgqcaBCUpv7eRWF9DovfW9H3PWctP
+      responses:
+        '204':
+          description: troca a senha
+        '401':
+          description: responde unauthorized em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: É preciso estar autenticado para acessar este recurso.
+                instance: "/api/v1/password"
+                request_id: 633a171b-fc37-479c-b623-e19234101a1a
+        '403':
+          description: responde forbidden em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                  code:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+                - code
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Confirme sua identidade com o código da verificação em duas
+                  etapas.
+                instance: "/api/v1/password"
+                request_id: 7a804b11-30dd-415c-b482-54f1cbf0370c
+                code: two_factor_required
+        '422':
+          description: responde unprocessable_content em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                  errors:
+                    type: object
+                    properties:
+                      password:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                            message:
+                              type: string
+                          required:
+                          - code
+                          - message
+                      password_challenge:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                            message:
+                              type: string
+                          required:
+                          - code
+                          - message
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+                - errors
+              example:
+                type: about:blank
+                title: Unprocessable Content
+                status: 422
+                detail: Os dados enviados são inválidos.
+                instance: "/api/v1/password"
+                request_id: '06745929-9af4-4233-b7db-b6e4aa62e237'
+                errors:
+                  password:
+                  - code: blank
+                    message: não pode ficar em branco
+                  password_challenge:
+                  - code: invalid
+                    message: não é válido
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: object
+                  properties:
+                    password_challenge:
+                      type: string
+                    password:
+                      type: string
+                  required:
+                  - password_challenge
+                  - password
+              required:
+              - password
+            example:
+              password:
+                password_challenge: senha-antiga-1
+                password: senha-nova-123
+  "/api/v1/password_reset":
+    patch:
+      summary: update
+      tags:
+      - Identity::PasswordReset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password_reset:
+                  type: object
+                  properties:
+                    token:
+                      type: string
+                    password:
+                      type: string
+                  required:
+                  - token
+                  - password
+              required:
+              - password_reset
+            example:
+              password_reset:
+                token: eyJfcmFpbHMiOnsiZGF0YSI6WzUwNywiYVVJNlpWWmY3TyJdLCJleHAiOiIyMDI2LTEyLTA1VDIxOjAzOjI3Ljk5MloiLCJwdXIiOiJVc2VyXG5wYXNzd29yZF9yZXNldFxuOTAwIn19--f0cfa32312fa5cfd75bc0952061f2523fdb3f9e9
+                password: senha-nova-123
+      responses:
+        '204':
+          description: troca a senha, encerra as sessoes e confirma o e-mail
+        '422':
+          description: responde unprocessable_content em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                  errors:
+                    type: object
+                    properties:
+                      token:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                            message:
+                              type: string
+                          required:
+                          - code
+                          - message
+                      password:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                            message:
+                              type: string
+                          required:
+                          - code
+                          - message
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+                - errors
+              example:
+                type: about:blank
+                title: Unprocessable Content
+                status: 422
+                detail: Os dados enviados são inválidos.
+                instance: "/api/v1/password_reset"
+                request_id: 6f5c99e7-5746-42ae-85cd-c7a7cf5b52f0
+                errors:
+                  token:
+                  - code: invalid
+                    message: não é válido
+                  password:
+                  - code: too_short
+                    message: 'é muito curto (mínimo: 8 caracteres)'
+    post:
+      summary: create
+      tags:
+      - Identity::PasswordReset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password_reset:
+                  type: object
+                  properties:
+                    email:
+                      type: string
+                  required:
+                  - email
+              required:
+              - password_reset
+            example:
+              password_reset:
+                email: USER82@EXAMPLE.COM
+      responses:
+        '202':
+          description: envia o e-mail de redefinicao
+  "/api/v1/sessions":
+    get:
+      summary: index
+      tags:
+      - Identity::Session
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+        example: Bearer invalido
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+        example: 2
+      responses:
+        '200':
+          description: lista so as sessoes ativas do usuario, paginadas
+          headers:
+            link:
+              schema:
+                type: string
+            current-page:
+              schema:
+                type: integer
+            page-limit:
+              schema:
+                type: integer
+            total-count:
+              schema:
+                type: integer
+            total-pages:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        ip_address:
+                          type:
+                          - string
+                          - 'null'
+                        user_agent:
+                          type:
+                          - string
+                          - 'null'
+                        last_used_at:
+                          type:
+                          - string
+                          - 'null'
+                        expires_at:
+                          type: string
+                        created_at:
+                          type: string
+                        current:
+                          type: boolean
+                        two_factor_verified_at:
+                          type: 'null'
+                      required:
+                      - id
+                      - ip_address
+                      - user_agent
+                      - last_used_at
+                      - expires_at
+                      - created_at
+                      - current
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        type: object
+                        properties:
+                          page:
+                            type: integer
+                          limit:
+                            type: integer
+                          count:
+                            type: integer
+                          pages:
+                            type: integer
+                          next:
+                            type:
+                            - integer
+                            - 'null'
+                          previous:
+                            type: 'null'
+                        required:
+                        - page
+                        - limit
+                        - count
+                        - pages
+                        - next
+                        - previous
+                    required:
+                    - pagination
+                required:
+                - data
+                - meta
+              example:
+                data:
+                - id: 414
+                  ip_address:
+                  user_agent:
+                  last_used_at: '2026-12-05T17:48:27.824-03:00'
+                  expires_at: '2027-01-04T17:48:27.820-03:00'
+                  two_factor_verified_at:
+                  created_at: '2026-12-05T17:48:27.821-03:00'
+                  current: true
+                - id: 411
+                  ip_address: 49.246.176.39
+                  user_agent: RSpec
+                  last_used_at:
+                  expires_at: '2027-01-04T17:48:27.810-03:00'
+                  two_factor_verified_at:
+                  created_at: '2026-12-05T17:48:27.810-03:00'
+                  current: false
+                meta:
+                  pagination:
+                    page: 1
+                    limit: 2
+                    count: 3
+                    pages: 2
+                    next: 2
+                    previous:
+        '401':
+          description: responde unauthorized em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: É preciso estar autenticado para acessar este recurso.
+                instance: "/api/v1/sessions"
+                request_id: 30066ac2-7768-448c-a65b-d61ece3df3e5
+    post:
+      summary: create
+      tags:
+      - Identity::Session
+      responses:
+        '401':
+          description: responde unauthorized em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: E-mail ou senha inválidos.
+                instance: "/api/v1/sessions"
+                request_id: e46157db-d64c-43bc-b24b-a8167bc25816
+  "/api/v1/sessions/{id}":
+    delete:
+      summary: destroy
+      tags:
+      - Identity::Session
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+        example: Bearer d1K9TXsGxFwEk7xzqJu84sAEgMDL8dmxbUD2op96
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        example: 431
+      responses:
+        '204':
+          description: revoga outra sessao do proprio usuario
+        '404':
+          description: responde not_found em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: O recurso solicitado não foi encontrado.
+                instance: "/api/v1/sessions/431"
+                request_id: 4be9aeff-dc39-4d28-b082-d53e947937a8
+  "/api/v1/two_factor":
+    delete:
+      summary: destroy
+      tags:
+      - Identity::TwoFactor
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+        example: Bearer nAMfEL3hFrJeUpsmZcebvcWWQWrkfQU5dA3Tk8vY
+      responses:
+        '204':
+          description: libera as rotas que exigem 2FA so para esta sessao
+        '403':
+          description: responde forbidden em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                  code:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+                - code
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Confirme sua identidade com o código da verificação em duas
+                  etapas.
+                instance: "/api/v1/two_factor"
+                request_id: 19cf7b0b-2b54-471b-bc0e-d74e51a701b5
+                code: two_factor_required
+    patch:
+      summary: update
+      tags:
+      - Identity::TwoFactor
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+        example: Bearer 6p9nEsVageaytXhcr7Ls4GdX5KAr4Q8be88ehSoE
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                two_factor:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                  required:
+                  - code
+              required:
+              - two_factor
+            example:
+              two_factor:
+                code: '232226'
+      responses:
+        '200':
+          description: ativa com um codigo valido e devolve os codigos de recuperacao
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      enabled_at:
+                        type: string
+                      recovery_codes:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                    - enabled_at
+                    - recovery_codes
+                required:
+                - data
+              example:
+                data:
+                  enabled_at: '2026-12-05T17:48:26.955-03:00'
+                  recovery_codes:
+                  - qf6mb-iwyze
+                  - p4d2q-2de4g
+                  - uogdk-mqmgq
+                  - v628a-norbh
+                  - udbvd-pumyl
+                  - 9icay-zmysa
+                  - yvs9w-oke4u
+                  - 3jtx1-4nnl6
+                  - t5pwl-nqlc3
+                  - ellu8-6tkjr
+        '404':
+          description: responde not_found em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: O recurso solicitado não foi encontrado.
+                instance: "/api/v1/two_factor"
+                request_id: 6282a512-11f0-462c-ba26-6e509a977c6d
+        '409':
+          description: responde conflict em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: A verificação em duas etapas já está ativa.
+                instance: "/api/v1/two_factor"
+                request_id: 593585d6-b695-4b9a-93b4-d8d74b9a9f48
+        '422':
+          description: responde unprocessable_content em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                  errors:
+                    type: object
+                    properties:
+                      code:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                            message:
+                              type: string
+                          required:
+                          - code
+                          - message
+                    required:
+                    - code
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+                - errors
+              example:
+                type: about:blank
+                title: Unprocessable Content
+                status: 422
+                detail: Os dados enviados são inválidos.
+                instance: "/api/v1/two_factor"
+                request_id: d9224444-20a9-4600-8ecd-d748c2ac2291
+                errors:
+                  code:
+                  - code: invalid
+                    message: não é válido
+    post:
+      summary: create
+      tags:
+      - Identity::TwoFactor
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+        example: Bearer invalido
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties: {}
+            example: {}
+      responses:
+        '201':
+          description: gera o segredo para o app autenticador, ainda sem ativar
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      secret:
+                        type: string
+                      provisioning_uri:
+                        type: string
+                    required:
+                    - secret
+                    - provisioning_uri
+                required:
+                - data
+              example:
+                data:
+                  secret: ICAVIMIJGIBIFB5AIH6V36QPISALSD4Q
+                  provisioning_uri: otpauth://totp/Eupresa:user19%40example.com?secret=ICAVIMIJGIBIFB5AIH6V36QPISALSD4Q&issuer=Eupresa
+        '401':
+          description: responde unauthorized em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: É preciso estar autenticado para acessar este recurso.
+                instance: "/api/v1/two_factor"
+                request_id: 9d80517a-4df0-47c1-8d09-d080943077aa
+        '409':
+          description: responde conflict em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: A verificação em duas etapas já está ativa.
+                instance: "/api/v1/two_factor"
+                request_id: 2a479720-f7c8-4681-bb96-9c4e2a2d9084
+  "/api/v1/two_factor_verification":
+    post:
+      summary: create
+      tags:
+      - Identity::TwoFactorVerification
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+        example: Bearer invalido
+      responses:
+        '200':
+          description: valida a sessao com o codigo do app
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      ip_address:
+                        type: 'null'
+                      user_agent:
+                        type: 'null'
+                      last_used_at:
+                        type: string
+                      expires_at:
+                        type: string
+                      two_factor_verified_at:
+                        type: string
+                      created_at:
+                        type: string
+                      current:
+                        type: boolean
+                    required:
+                    - id
+                    - ip_address
+                    - user_agent
+                    - last_used_at
+                    - expires_at
+                    - two_factor_verified_at
+                    - created_at
+                    - current
+                required:
+                - data
+              example:
+                data:
+                  id: 437
+                  ip_address:
+                  user_agent:
+                  last_used_at: '2026-12-05T17:48:28.253-03:00'
+                  expires_at: '2027-01-04T17:48:28.249-03:00'
+                  two_factor_verified_at: '2026-12-05T17:48:28.258-03:00'
+                  created_at: '2026-12-05T17:48:28.250-03:00'
+                  current: true
+        '401':
+          description: responde unauthorized em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: É preciso estar autenticado para acessar este recurso.
+                instance: "/api/v1/two_factor_verification"
+                request_id: 6db11919-1e9a-4598-83b1-87565f57d4d5
+        '409':
+          description: responde conflict em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: A verificação em duas etapas não está ativa.
+                instance: "/api/v1/two_factor_verification"
+                request_id: 3d7753cc-79f3-477c-bd8c-c4e11076c5e5
+        '422':
+          description: responde unprocessable_content em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                  errors:
+                    type: object
+                    properties:
+                      code:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                            message:
+                              type: string
+                          required:
+                          - code
+                          - message
+                    required:
+                    - code
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+                - errors
+              example:
+                type: about:blank
+                title: Unprocessable Content
+                status: 422
+                detail: Os dados enviados são inválidos.
+                instance: "/api/v1/two_factor_verification"
+                request_id: c81c677e-966a-4633-b062-61e6c619f81b
+                errors:
+                  code:
+                  - code: invalid
+                    message: não é válido
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                two_factor_verification:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                  required:
+                  - code
+              required:
+              - two_factor_verification
+            example:
+              two_factor_verification:
+                code: '508124'
+  "/api/v1/users":
+    post:
+      summary: create
+      tags:
+      - Api::V1::User
+      responses:
+        '201':
+          description: cria o usuario
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      email:
+                        type: string
+                      created_at:
+                        type: string
+                      updated_at:
+                        type: string
+                      email_confirmed_at:
+                        type: 'null'
+                      two_factor_enabled:
+                        type: boolean
+                    required:
+                    - id
+                    - name
+                    - email
+                    - created_at
+                    - updated_at
+                required:
+                - data
+              example:
+                data:
+                  id: 477
+                  name: Fulano
+                  email: fulano@example.com
+                  created_at: '2026-12-05T17:48:27.507-03:00'
+                  updated_at: '2026-12-05T17:48:27.507-03:00'
+                  email_confirmed_at:
+                  two_factor_enabled: false
+        '400':
+          description: responde bad_request em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: A requisição está malformada ou faltam parâmetros obrigatórios.
+                  (user)
+                instance: "/api/v1/users"
+                request_id: 5f1ffd9b-c354-405c-9eca-ed2f28074c0f
+        '422':
+          description: responde unprocessable_content em application/problem+json
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                  errors:
+                    type: object
+                    properties:
+                      name:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                            message:
+                              type: string
+                          required:
+                          - code
+                          - message
+                      email:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                            message:
+                              type: string
+                          required:
+                          - code
+                          - message
+                      password:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                            message:
+                              type: string
+                          required:
+                          - code
+                          - message
+                    required:
+                    - email
+                    - password
+                    - name
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+                - errors
+              example:
+                type: about:blank
+                title: Unprocessable Content
+                status: 422
+                detail: Os dados enviados são inválidos.
+                instance: "/api/v1/users"
+                request_id: 35c371fb-1d71-4141-ae71-90b012d83675
+                errors:
+                  name:
+                  - code: blank
+                    message: não pode ficar em branco
+                  email:
+                  - code: taken
+                    message: já está em uso
+                  password:
+                  - code: too_short
+                    message: 'é muito curto (mínimo: 8 caracteres)'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    email:
+                      type: string
+                    password:
+                      type: string
+                    id:
+                      type: integer
+                  required:
+                  - name
+                  - email
+                  - password
+              required:
+              - user
+            example:
+              user:
+                name: Fulano
+                email: fulano@example.com
+                password: password123
+                id: 999999
+  "/confirmed_only":
+    get:
+      summary: GET /confirmed_only
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+        example: Bearer c3of7FHbxSYQGJGhBAM1ph6Bn5YAf7Vnkk3rLU6G
+      - name: action
+        in: path
+        required: true
+        schema:
+          type: string
+        example: show
+      - name: controller
+        in: path
+        required: true
+        schema:
+          type: string
+        example: confirmed_only
+      responses:
+        '204':
+          description: libera quem confirmou
+        '403':
+          description: bloqueia quem nao confirmou o e-mail
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                  code:
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - request_id
+                - code
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Confirme seu e-mail para continuar.
+                instance: "/confirmed_only"
+                request_id: a7bd2601-fad3-4bd2-a3c2-036228796a60
+                code: email_not_confirmed
+  "/up":
+    get:
+      summary: show
+      tags:
+      - Health
+      responses:
+        '200':
+          description: responde ok quando o banco esta acessivel
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                required:
+                - status
+              example:
+                status: ok
+        '503':
+          description: responde 503 quando o banco esta fora
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                required:
+                - status
+              example:
+                status: unavailable
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
