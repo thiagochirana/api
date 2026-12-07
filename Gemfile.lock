@@ -13,6 +13,13 @@ PATH
       rails (>= 8.1)
       rotp (~> 6.3)
 
+PATH
+  remote: engines/ledger
+  specs:
+    ledger (0.1.0)
+      money-rails (~> 3.0)
+      rails (>= 8.1)
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -484,6 +491,7 @@ DEPENDENCIES
   identity!
   image_processing (~> 1.2)
   kontact
+  ledger!
   lograge (~> 0.16)
   mailtrap
   money-rails (~> 3.0)
@@ -581,6 +589,7 @@ CHECKSUMS
   json (3.1.0) sha256=3ce7ccf8fde58960177a3a756c31f292a4c1e1dedee884547096a5b0604e3bd8
   kontact (0.6.0) sha256=3df0204d38d9d231c83ca802c5bc47e8426d541e8162c7148e73bd80b6bcbdb7
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
+  ledger (0.1.0)
   lint_roller (1.1.0) sha256=2c0c845b632a7d172cb849cc90c1bce937a28c5c8ccccb50dfd46a485003cc87
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
   lograge (0.16.0) sha256=32d5ed2352a356a765243cf37125a2f924f4c5b6363ee4e808a9ec0f84d06a91

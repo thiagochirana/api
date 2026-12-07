@@ -14,10 +14,12 @@ gem 'tzinfo-data', platforms: %i[windows jruby]
 # --- Engines internas (engines/) --------------------------------------------
 gem 'brasil_pagamentos', path: 'engines/brasil_pagamentos' # pagamentos Pix/cartao + webhooks (Mercado Pago)
 gem 'identity', path: 'engines/identity' # autenticacao (sessoes, senha, e-mail, 2FA)
+gem 'ledger', path: 'engines/ledger' # livro caixa (entradas, saidas, transferencias, estornos)
 
 # --- API ------------------------------------------------------------------
 gem 'alba', '~> 4.0' # serializacao JSON (app/serializers)
 gem 'argon2', '~> 2.3' # hash de senhas e codigos de recuperacao (Argon2id)
+gem 'money-rails', '~> 3.0'    # valores em Money (centavos + moeda); usada pela engine ledger
 gem 'pagy', '~> 43.0'          # paginacao
 gem 'pundit', '~> 2.5'         # autorizacao (app/policies)
 gem 'rack-cors', '~> 3.0'      # CORS (config/initializers/cors.rb)
@@ -42,7 +44,6 @@ gem 'cpf_cnpj'
 gem 'csv', '~> 3.3'
 gem 'kontact'
 gem 'mailtrap'
-gem 'money-rails', '~> 3.0'
 gem 'rqrcode', '~> 3.2'
 
 group :development, :test do

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_100002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -117,6 +117,46 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_100002) do
     t.index ["user_id"], name: "index_identity_sessions_on_user_id"
   end
 
+  create_table "ledger_accounts", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "owner_type"
+    t.bigint "owner_id"
+    t.string "currency", default: "BRL", null: false
+    t.bigint "balance_cents", default: 0, null: false
+    t.boolean "allow_negative_balance", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_type", "owner_id", "name"], name: "index_ledger_accounts_on_owner_type_and_owner_id_and_name", unique: true, nulls_not_distinct: true
+    t.index ["owner_type", "owner_id"], name: "index_ledger_accounts_on_owner"
+  end
+
+  create_table "ledger_entries", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "direction", null: false
+    t.bigint "amount_cents", null: false
+    t.string "currency", null: false
+    t.bigint "balance_after_cents", null: false
+    t.string "category"
+    t.text "description"
+    t.text "metadata"
+    t.datetime "occurred_at", null: false
+    t.string "source_type"
+    t.bigint "source_id"
+    t.bigint "reversal_of_id"
+    t.uuid "transfer_id"
+    t.string "idempotency_key"
+    t.datetime "created_at", null: false
+    t.index ["account_id", "category"], name: "index_ledger_entries_on_account_id_and_category"
+    t.index ["account_id", "idempotency_key"], name: "index_ledger_entries_on_account_id_and_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
+    t.index ["account_id", "occurred_at"], name: "index_ledger_entries_on_account_id_and_occurred_at"
+    t.index ["account_id"], name: "index_ledger_entries_on_account_id"
+    t.index ["reversal_of_id"], name: "index_ledger_entries_on_reversal_of_id", unique: true
+    t.index ["source_type", "source_id"], name: "index_ledger_entries_on_source"
+    t.index ["transfer_id"], name: "index_ledger_entries_on_transfer_id"
+    t.check_constraint "amount_cents > 0", name: "ledger_entries_amount_positive"
+    t.check_constraint "direction::text = ANY (ARRAY['inflow'::character varying, 'outflow'::character varying]::text[])", name: "ledger_entries_direction"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "name", null: false
     t.string "email", null: false
@@ -132,4 +172,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_100002) do
   add_foreign_key "brasil_pagamentos_webhook_events", "brasil_pagamentos_payments", column: "payment_id", on_delete: :nullify
   add_foreign_key "identity_otp_credentials", "users", on_delete: :cascade
   add_foreign_key "identity_sessions", "users", on_delete: :cascade
+  add_foreign_key "ledger_entries", "ledger_accounts", column: "account_id"
+  add_foreign_key "ledger_entries", "ledger_entries", column: "reversal_of_id"
 end
