@@ -15,6 +15,7 @@ class CreateBrasilPagamentosWebhookEvents < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :brasil_pagamentos_webhook_events, %i[gateway event_key], unique: true
+    add_index :brasil_pagamentos_webhook_events, %i[gateway event_key],
+              unique: true, name: 'index_brasil_pagamentos_webhook_events_uniqueness'
   end
 end

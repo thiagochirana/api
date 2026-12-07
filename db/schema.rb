@@ -42,6 +42,55 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_100002) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "brasil_pagamentos_payments", force: :cascade do |t|
+    t.string "reference", null: false
+    t.string "idempotency_key", null: false
+    t.string "gateway", null: false
+    t.string "external_id"
+    t.string "transaction_id"
+    t.string "kind", null: false
+    t.string "status", default: "pending", null: false
+    t.string "status_detail"
+    t.bigint "amount_cents", null: false
+    t.bigint "refunded_cents", default: 0, null: false
+    t.string "currency", default: "BRL", null: false
+    t.integer "installments"
+    t.string "description"
+    t.text "payer", null: false
+    t.string "payable_type"
+    t.bigint "payable_id"
+    t.text "metadata"
+    t.text "pix_qr_code"
+    t.text "pix_qr_code_image"
+    t.string "pix_ticket_url"
+    t.text "next_action"
+    t.datetime "expires_at"
+    t.datetime "approved_at"
+    t.text "gateway_response"
+    t.text "attempts"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["gateway", "external_id"], name: "index_brasil_pagamentos_payments_on_gateway_and_external_id", unique: true
+    t.index ["payable_type", "payable_id"], name: "index_brasil_pagamentos_payments_on_payable"
+    t.index ["reference"], name: "index_brasil_pagamentos_payments_on_reference", unique: true
+    t.index ["status"], name: "index_brasil_pagamentos_payments_on_status"
+  end
+
+  create_table "brasil_pagamentos_webhook_events", force: :cascade do |t|
+    t.string "gateway", null: false
+    t.string "event_key", null: false
+    t.string "topic"
+    t.string "action"
+    t.json "resource_ids", default: [], null: false
+    t.bigint "payment_id"
+    t.text "payload"
+    t.datetime "processed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["gateway", "event_key"], name: "index_brasil_pagamentos_webhook_events_uniqueness", unique: true
+    t.index ["payment_id"], name: "index_brasil_pagamentos_webhook_events_on_payment_id"
+  end
+
   create_table "identity_otp_credentials", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "secret", null: false
@@ -68,55 +117,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_100002) do
     t.index ["user_id"], name: "index_identity_sessions_on_user_id"
   end
 
-  create_table "payments_payments", force: :cascade do |t|
-    t.string "reference", null: false
-    t.string "idempotency_key", null: false
-    t.string "gateway", null: false
-    t.string "external_id"
-    t.string "transaction_id"
-    t.string "kind", null: false
-    t.string "status", default: "pending", null: false
-    t.string "status_detail"
-    t.bigint "amount_cents", null: false
-    t.bigint "refunded_cents", default: 0, null: false
-    t.string "currency", default: "BRL", null: false
-    t.integer "installments"
-    t.string "description"
-    t.json "payer", default: {}, null: false
-    t.string "payable_type"
-    t.bigint "payable_id"
-    t.json "metadata", default: {}, null: false
-    t.text "pix_qr_code"
-    t.text "pix_qr_code_image"
-    t.string "pix_ticket_url"
-    t.json "next_action"
-    t.datetime "expires_at"
-    t.datetime "approved_at"
-    t.json "gateway_response"
-    t.json "attempts", default: [], null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["gateway", "external_id"], name: "index_payments_payments_on_gateway_and_external_id", unique: true
-    t.index ["payable_type", "payable_id"], name: "index_payments_payments_on_payable"
-    t.index ["reference"], name: "index_payments_payments_on_reference", unique: true
-    t.index ["status"], name: "index_payments_payments_on_status"
-  end
-
-  create_table "payments_webhook_events", force: :cascade do |t|
-    t.string "gateway", null: false
-    t.string "event_key", null: false
-    t.string "topic"
-    t.string "action"
-    t.json "resource_ids", default: [], null: false
-    t.bigint "payment_id"
-    t.json "payload", default: {}, null: false
-    t.datetime "processed_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["gateway", "event_key"], name: "index_payments_webhook_events_on_gateway_and_event_key", unique: true
-    t.index ["payment_id"], name: "index_payments_webhook_events_on_payment_id"
-  end
-
   create_table "users", force: :cascade do |t|
     t.string "name", null: false
     t.string "email", null: false
@@ -129,7 +129,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_100002) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "brasil_pagamentos_webhook_events", "brasil_pagamentos_payments", column: "payment_id", on_delete: :nullify
   add_foreign_key "identity_otp_credentials", "users", on_delete: :cascade
   add_foreign_key "identity_sessions", "users", on_delete: :cascade
-  add_foreign_key "payments_webhook_events", "payments_payments", column: "payment_id", on_delete: :nullify
 end
