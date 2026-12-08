@@ -3,6 +3,10 @@
 require 'rails_helper'
 
 RSpec.describe Ledger do
+  let(:caixa) { create(:ledger_account, name: 'Caixa') }
+  let(:vendas) { create(:ledger_account, :revenue, name: 'Vendas') }
+  let(:taxas) { create(:ledger_account, :expense, name: 'Taxas') }
+
   describe '.to_money' do
     it 'converte numeros e strings sem arredondar' do
       expect(described_class.to_money(99.9)).to eq(Money.new(9990, 'BRL'))
@@ -10,64 +14,101 @@ RSpec.describe Ledger do
       expect(described_class.to_money(3, 'USD')).to eq(Money.new(300, 'USD'))
     end
 
-    it 'recusa mais casas decimais que a moeda permite' do
+    it 'recusa mais casas decimais que a moeda permite e texto invalido' do
       expect { described_class.to_money(10.005) }.to raise_error(ArgumentError, /casas decimais/)
-    end
-
-    it 'recusa texto invalido' do
       expect { described_class.to_money('dez') }.to raise_error(ArgumentError)
     end
 
+    it 'recusa Money em outra moeda' do
+      expect { described_class.to_money(Money.from_amount(1, 'USD')) }.to raise_error(Ledger::CurrencyMismatch)
+    end
+
     it 'usa a moeda configurada' do
-      described_class.default_currency = :usd
+      described_class.configure { it.default_currency = :usd }
       expect(described_class.currency).to eq('USD')
     ensure
       described_class.default_currency = nil
     end
   end
 
-  describe '.transfer' do
-    let(:caixa) { create(:ledger_account, name: 'Caixa') }
-    let(:banco) { create(:ledger_account, name: 'Banco') }
+  describe '.post!' do
+    it 'grava partidas dobradas que somam zero' do
+      transaction = described_class.post!(description: 'Venda #42') do |t|
+        t.debit caixa, 99.01
+        t.debit taxas, 0.99
+        t.credit vendas, 100
+      end
 
-    before { caixa.inflow!(200) }
-
-    it 'tira da origem e coloca no destino, ligados pelo transfer_id' do
-      saida, entrada = described_class.transfer(from: caixa, to: banco, amount: 150, description: 'Deposito')
-
-      expect([caixa.balance, banco.balance]).to eq([Money.from_amount(50, 'BRL'), Money.from_amount(150, 'BRL')])
-      expect(saida).to be_outflow
-      expect(entrada).to be_inflow
-      expect(saida.counterpart).to eq(entrada)
+      expect(transaction.entries.map(&:amount)).to eq([brl(99.01), brl(0.99), brl(-100)])
+      expect(transaction.total).to eq(brl(100))
+      expect([caixa.balance, taxas.balance, vendas.balance]).to eq([brl(99.01), brl(0.99), brl(100)])
     end
 
-    it 'e idempotente pela idempotency_key' do
-      first = caixa.transfer!(to: banco, amount: 10, idempotency_key: 'deposito-1')
-      again = caixa.transfer!(to: banco, amount: 10, idempotency_key: 'deposito-1')
+    it 'recusa transacao que nao fecha' do
+      expect do
+        described_class.post! do |t|
+          t.debit caixa, 100
+          t.credit vendas, 99
+        end
+      end.to raise_error(Ledger::Unbalanced, /diferem em R\$ 1,00/)
+    end
+
+    it 'recusa transacao com uma partida so' do
+      expect { described_class.post! { it.debit(caixa, 1) } }.to raise_error(Ledger::Unbalanced, /duas partidas/)
+    end
+
+    it 'recusa valores nao positivos' do
+      expect { described_class.post! { it.debit(caixa, 0) } }.to raise_error(ArgumentError, /positivo/)
+    end
+
+    it 'recusa contas de donos diferentes' do
+      outra = create(:ledger_account, owner: create(:user))
+      expect { described_class.transfer(from: caixa, to: outra, amount: 1) }.to raise_error(Ledger::Error, /dono/)
+    end
+
+    it 'recusa conta arquivada' do
+      vendas.archive!
+      expect { caixa.inflow!(1, from: vendas) }.to raise_error(Ledger::ArchivedAccount)
+    end
+
+    it 'e idempotente por dono' do
+      first = caixa.inflow!(50, from: vendas, idempotency_key: 'pagamento-1')
+      again = caixa.inflow!(50, from: vendas, idempotency_key: 'pagamento-1')
 
       expect(again).to eq(first)
-      expect(banco.reload.balance_cents).to eq(1000)
+      expect(caixa.balance).to eq(brl(50))
     end
 
-    it 'sem saldo, nao grava nenhuma das pontas' do
-      expect { described_class.transfer(from: caixa, to: banco, amount: 201) }.to raise_error(Ledger::InsufficientFunds)
-      expect(Ledger::Entry.where.not(transfer_id: nil)).to be_empty
+    it 'guarda origem, autor, tags, metadados e anexos' do
+      user = create(:user)
+      transaction = caixa.inflow!(10, from: vendas, source: user, created_by: user, tags: { loja: 'Centro' },
+                                      metadata: { 'nota' => '123' },
+                                      attachments: [{ io: StringIO.new('pdf'), filename: 'nota.pdf' }])
+
+      expect(transaction.reload).to have_attributes(source: user, created_by: user, metadata: { 'nota' => '123' })
+      expect(transaction.tags.map { [it.dimension, it.value] }).to eq([%w[loja Centro]])
+      expect(ActiveStorage::Attachment.includes(:blob).find_by(record: transaction).filename.to_s).to eq('nota.pdf')
     end
 
-    it 'recusa a mesma conta e moedas diferentes' do
-      dolar = create(:ledger_account, currency: 'USD')
-      expect { described_class.transfer(from: caixa, to: caixa, amount: 1) }.to raise_error(ArgumentError)
-      expect { described_class.transfer(from: caixa, to: dolar, amount: 1) }.to raise_error(Ledger::CurrencyMismatch)
+    it 'dentro de outra transacao, uma recusa desfaz so o lancamento' do
+      guarded = create(:ledger_account, :guarded)
+      ActiveRecord::Base.transaction do
+        caixa.inflow!(10, from: vendas)
+        expect { guarded.outflow!(1, to: taxas) }.to raise_error(Ledger::InsufficientFunds)
+      end
+
+      expect(Ledger::Entry.where(account: guarded)).to be_empty
+      expect(caixa.balance).to eq(brl(10))
     end
+  end
 
-    it 'estornar uma ponta estorna a transferencia inteira' do
-      saida, = described_class.transfer(from: caixa, to: banco, amount: 150)
-      estorno = saida.reverse!
+  describe '.transfer' do
+    it 'debita o destino e credita a origem' do
+      banco = create(:ledger_account, name: 'Banco')
+      caixa.inflow!(200, from: vendas)
+      described_class.transfer(from: caixa, to: banco, amount: 150)
 
-      expect(estorno.reversal_of).to eq(saida)
-      expect(estorno.counterpart.reversal_of).to eq(saida.counterpart)
-      expect([caixa.reload.balance_cents, banco.reload.balance_cents]).to eq([20_000, 0])
-      expect { saida.counterpart.reverse! }.to raise_error(Ledger::NotReversible)
+      expect([caixa.balance, banco.balance]).to eq([brl(50), brl(150)])
     end
   end
 end

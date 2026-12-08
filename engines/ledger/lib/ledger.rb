@@ -2,20 +2,21 @@
 
 require 'rails'
 require 'money-rails'
-require 'securerandom'
 require 'ledger/version'
 require 'ledger/errors'
 require 'ledger/engine'
 
-# Livro caixa: entradas e saidas de dinheiro por conta, com saldo sempre
-# consistente. Valores sao Money (gem money-rails), guardados em centavos.
+# Livro contabil generico em partidas dobradas: plano de contas em arvore,
+# transacoes que sempre fecham em zero, fechamento de periodo, DRE e balanco.
+# Valores sao Money (money-rails), guardados em centavos.
 #
-#   caixa = Ledger::Account.create!(name: 'Caixa', owner: empresa)
-#   caixa.inflow!(150, description: 'Venda #42', category: 'vendas', source: pedido)
-#   caixa.outflow!(Money.from_amount(40), description: 'Frete', category: 'logistica')
-#   caixa.balance                                   # => Money (R$ 110,00)
-#   Ledger.transfer(from: caixa, to: banco, amount: 100)
-#   lancamento.reverse!                             # estorno (nada e apagado)
+#   Ledger.post!(description: 'Venda #42', source: pedido) do |t|
+#     t.debit  caixa,  150
+#     t.credit vendas, 150
+#   end
+#   caixa.inflow!(150, from: vendas)                     # o mesmo, em uma linha
+#   caixa.balance                                        # => Money
+#   Ledger::Reports::IncomeStatement.new(owner: loja, from:, to:).net_income
 module Ledger
   # Moeda das contas novas (padrao: Money.default_currency, do money-rails).
   mattr_accessor :default_currency
@@ -36,18 +37,40 @@ module Ledger
       currency = Money::Currency.wrap(currency)
       return checked_currency(value, currency) if value.is_a?(Money)
 
-      amount = BigDecimal(value.to_s)
-      cents = amount * currency.subunit_to_unit
+      cents = BigDecimal(value.to_s) * currency.subunit_to_unit
       raise ArgumentError, "#{value} tem mais casas decimais que #{currency.iso_code} permite" unless cents.frac.zero?
 
       Money.new(cents.to_i, currency)
     end
 
-    # Move dinheiro entre duas contas da mesma moeda: uma saida na origem e
-    # uma entrada no destino, na mesma transacao e ligadas pelo transfer_id.
-    # Devolve [saida, entrada].
+    # Grava uma transacao em partidas dobradas (ver Ledger::Posting).
+    def post!(**)
+      posting = Posting.new(**)
+      yield posting if block_given?
+      posting.post!
+    end
+
+    # Move `amount` de `from` para `to` (debita `to`, credita `from`).
     def transfer(from:, to:, amount:, **)
-      Posting.transfer!(from:, to:, amount:, **)
+      post!(**) do |t|
+        t.debit to, amount
+        t.credit from, amount
+      end
+    end
+
+    # Fecha o periodo ate `through` (inclusive): nada mais e lancado nele.
+    def close_period!(owner:, through:, closed_by: nil)
+      Closing.close_period!(owner:, through:, closed_by:)
+    end
+
+    # Zera receitas e despesas do exercicio contra `retained_earnings` e fecha o periodo.
+    def close_fiscal_year!(owner:, year_end:, retained_earnings:, closed_by: nil)
+      Closing.close_fiscal_year!(owner:, year_end:, retained_earnings:, closed_by:)
+    end
+
+    # [owner_type, owner_id] de um model (ou [nil, nil]).
+    def owner_ref(owner)
+      owner ? [owner.class.polymorphic_name, owner.id] : [nil, nil]
     end
 
     private

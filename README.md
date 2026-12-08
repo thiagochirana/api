@@ -9,8 +9,8 @@ O que já vem pronto:
   recuperação de senha e 2FA (engine `identity`).
 - **Pagamentos**: Pix e cartão pelo Mercado Pago, Stripe ou Efi, com fallback
   entre gateways e webhooks (engine `brasil_pagamentos`).
-- **Livro caixa**: entradas, saídas, transferências e estornos com saldo
-  consistente e valores em `Money` (engine `ledger`).
+- **Livro contábil**: partidas dobradas, plano de contas em árvore, estornos,
+  fechamento de período, DRE e balanço, com valores em `Money` (engine `ledger`).
 - **Segurança**: senhas em Argon2id e dados pessoais e de pagamento cifrados no banco.
 - **Padrões de API**: versionamento, erros no formato RFC 9457, paginação,
   autorização com Pundit e documentação OpenAPI gerada pelos testes.
@@ -102,7 +102,7 @@ Trocar a senha encerra as outras sessoes.
 - **Active Record Encryption (AES-256-GCM)** para o que precisa ser lido de volta:
   nome e e-mail do usuario, IP/user agent das sessoes, segredo do 2FA, todos os
   dados de pagamento (pagador, respostas do gateway, webhooks) e descricao/metadados
-  dos lancamentos do livro caixa.
+  das transacoes do livro contabil.
 - Ao criar um model com dado pessoal ou financeiro, declare `encrypts :campo`
   (`deterministic: true` so se precisar buscar por igualdade).
 - **As chaves sao o unico jeito de ler esses dados.** Guarde-as em um cofre e
@@ -123,14 +123,17 @@ BrasilPagamentos.on(:approved) { |pagamento| ... }
 Detalhes: [`engines/brasil_pagamentos/README.md`](engines/brasil_pagamentos/README.md).
 Configuracao do app: `config/initializers/brasil_pagamentos.rb`.
 
-### Livro caixa
-Engine `engines/ledger` (independente do app): contas com entradas, saidas,
-transferencias e estornos. Lancamentos sao imutaveis e o saldo e travado a cada escrita.
+### Livro contabil
+Engine `engines/ledger` (independente do app): partidas dobradas, plano de contas
+em arvore de qualquer profundidade, transacoes imutaveis (correcao = estorno),
+pendentes, fechamento de periodo, DRE e balanco.
 
 ```ruby
-caixa = Ledger::Account.create!(name: 'Caixa', owner: loja)
-caixa.inflow!(150, description: 'Venda #42', category: 'vendas', source: pedido)
+caixa  = Ledger::Account.create!(name: 'Caixa', kind: :asset, owner: loja)
+vendas = Ledger::Account.create!(name: 'Vendas', kind: :revenue, owner: loja, dre_line: :gross_revenue)
+caixa.inflow!(150, from: vendas, description: 'Venda #42', source: pedido)
 caixa.balance   # => Money (R$ 150,00)
+Ledger::Reports::IncomeStatement.new(owner: loja, from: inicio, to: fim).net_income
 ```
 
 Detalhes: [`engines/ledger/README.md`](engines/ledger/README.md).

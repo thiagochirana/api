@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_000005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -118,43 +118,106 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_000002) do
   end
 
   create_table "ledger_accounts", force: :cascade do |t|
-    t.string "name", null: false
     t.string "owner_type"
     t.bigint "owner_id"
+    t.bigint "parent_id"
+    t.string "name", null: false
+    t.string "code"
+    t.string "kind", null: false
     t.string "currency", default: "BRL", null: false
-    t.bigint "balance_cents", default: 0, null: false
-    t.boolean "allow_negative_balance", default: false, null: false
+    t.string "dre_line"
+    t.integer "position", default: 0, null: false
+    t.boolean "allow_negative_balance", default: true, null: false
+    t.datetime "archived_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["owner_type", "owner_id", "name"], name: "index_ledger_accounts_on_owner_type_and_owner_id_and_name", unique: true, nulls_not_distinct: true
-    t.index ["owner_type", "owner_id"], name: "index_ledger_accounts_on_owner"
+    t.index ["owner_type", "owner_id", "code"], name: "index_ledger_accounts_codes", unique: true, where: "(code IS NOT NULL)", nulls_not_distinct: true
+    t.index ["owner_type", "owner_id", "parent_id", "name"], name: "index_ledger_accounts_sibling_names", unique: true, nulls_not_distinct: true
+    t.index ["parent_id"], name: "index_ledger_accounts_on_parent_id"
+  end
+
+  create_table "ledger_balance_snapshots", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.datetime "as_of", null: false
+    t.bigint "balance_cents", null: false
+    t.string "currency", null: false
+    t.datetime "created_at", null: false
+    t.index ["account_id", "as_of"], name: "index_ledger_balance_snapshots_on_account_id_and_as_of", unique: true
+  end
+
+  create_table "ledger_books", force: :cascade do |t|
+    t.string "owner_type"
+    t.bigint "owner_id"
+    t.datetime "closed_until"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_type", "owner_id"], name: "index_ledger_books_on_owner_type_and_owner_id", unique: true, nulls_not_distinct: true
   end
 
   create_table "ledger_entries", force: :cascade do |t|
+    t.bigint "transaction_id", null: false
     t.bigint "account_id", null: false
-    t.string "direction", null: false
     t.bigint "amount_cents", null: false
     t.string "currency", null: false
-    t.bigint "balance_after_cents", null: false
-    t.string "category"
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["account_id", "occurred_at", "id"], name: "index_ledger_entries_on_account_id_and_occurred_at_and_id"
+    t.index ["transaction_id"], name: "index_ledger_entries_on_transaction_id"
+  end
+
+  create_table "ledger_periods", force: :cascade do |t|
+    t.bigint "book_id", null: false
+    t.datetime "closed_until", null: false
+    t.datetime "closed_at", null: false
+    t.string "closed_by_type"
+    t.bigint "closed_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id", "closed_until"], name: "index_ledger_periods_on_book_id_and_closed_until", unique: true
+    t.index ["closed_by_type", "closed_by_id"], name: "index_ledger_periods_on_closed_by"
+  end
+
+  create_table "ledger_tags", force: :cascade do |t|
+    t.string "owner_type"
+    t.bigint "owner_id"
+    t.string "dimension", null: false
+    t.string "value", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_type", "owner_id", "dimension", "value"], name: "index_ledger_tags_uniqueness", unique: true, nulls_not_distinct: true
+  end
+
+  create_table "ledger_transaction_tags", force: :cascade do |t|
+    t.bigint "transaction_id", null: false
+    t.bigint "tag_id", null: false
+    t.index ["tag_id"], name: "index_ledger_transaction_tags_on_tag_id"
+    t.index ["transaction_id", "tag_id"], name: "index_ledger_transaction_tags_on_transaction_id_and_tag_id", unique: true
+  end
+
+  create_table "ledger_transactions", force: :cascade do |t|
+    t.string "owner_type"
+    t.bigint "owner_id"
+    t.string "status", default: "posted", null: false
+    t.boolean "closing", default: false, null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "posted_at"
+    t.datetime "voided_at"
     t.text "description"
     t.text "metadata"
-    t.datetime "occurred_at", null: false
     t.string "source_type"
     t.bigint "source_id"
+    t.string "created_by_type"
+    t.bigint "created_by_id"
     t.bigint "reversal_of_id"
-    t.uuid "transfer_id"
     t.string "idempotency_key"
     t.datetime "created_at", null: false
-    t.index ["account_id", "category"], name: "index_ledger_entries_on_account_id_and_category"
-    t.index ["account_id", "idempotency_key"], name: "index_ledger_entries_on_account_id_and_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
-    t.index ["account_id", "occurred_at"], name: "index_ledger_entries_on_account_id_and_occurred_at"
-    t.index ["account_id"], name: "index_ledger_entries_on_account_id"
-    t.index ["reversal_of_id"], name: "index_ledger_entries_on_reversal_of_id", unique: true
-    t.index ["source_type", "source_id"], name: "index_ledger_entries_on_source"
-    t.index ["transfer_id"], name: "index_ledger_entries_on_transfer_id"
-    t.check_constraint "amount_cents > 0", name: "ledger_entries_amount_positive"
-    t.check_constraint "direction::text = ANY (ARRAY['inflow'::character varying, 'outflow'::character varying]::text[])", name: "ledger_entries_direction"
+    t.datetime "updated_at", null: false
+    t.index ["created_by_type", "created_by_id"], name: "index_ledger_transactions_on_created_by"
+    t.index ["owner_type", "owner_id", "idempotency_key"], name: "index_ledger_transactions_idempotency", unique: true, where: "(idempotency_key IS NOT NULL)", nulls_not_distinct: true
+    t.index ["owner_type", "owner_id", "occurred_at"], name: "idx_on_owner_type_owner_id_occurred_at_307346796b"
+    t.index ["owner_type", "owner_id"], name: "index_ledger_transactions_pending", where: "((status)::text = 'pending'::text)"
+    t.index ["reversal_of_id"], name: "index_ledger_transactions_on_reversal_of_id", unique: true
+    t.index ["source_type", "source_id"], name: "index_ledger_transactions_on_source"
   end
 
   create_table "users", force: :cascade do |t|
@@ -172,6 +235,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_000002) do
   add_foreign_key "brasil_pagamentos_webhook_events", "brasil_pagamentos_payments", column: "payment_id", on_delete: :nullify
   add_foreign_key "identity_otp_credentials", "users", on_delete: :cascade
   add_foreign_key "identity_sessions", "users", on_delete: :cascade
+  add_foreign_key "ledger_accounts", "ledger_accounts", column: "parent_id"
+  add_foreign_key "ledger_balance_snapshots", "ledger_accounts", column: "account_id"
   add_foreign_key "ledger_entries", "ledger_accounts", column: "account_id"
-  add_foreign_key "ledger_entries", "ledger_entries", column: "reversal_of_id"
+  add_foreign_key "ledger_entries", "ledger_transactions", column: "transaction_id"
+  add_foreign_key "ledger_periods", "ledger_books", column: "book_id"
+  add_foreign_key "ledger_transaction_tags", "ledger_tags", column: "tag_id"
+  add_foreign_key "ledger_transaction_tags", "ledger_transactions", column: "transaction_id"
+  add_foreign_key "ledger_transactions", "ledger_transactions", column: "reversal_of_id"
 end

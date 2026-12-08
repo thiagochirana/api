@@ -1,64 +1,76 @@
 # frozen_string_literal: true
 
 module Ledger
-  # Uma conta do livro caixa (caixa da loja, conta bancaria, carteira...).
+  # Uma conta do plano de contas. Forma uma arvore de qualquer profundidade:
   #
-  #   caixa.inflow!(150, description: 'Venda #42', category: 'vendas', source: pedido)
-  #   caixa.outflow!(40, description: 'Frete')
-  #   caixa.balance                                  # => Money
-  #   caixa.summary(from: 1.month.ago)               # => { inflow:, outflow:, net: } em Money
+  #   despesas = Ledger::Account.create!(name: 'Despesas', kind: :expense, dre_line: :operating_expenses)
+  #   pessoal  = despesas.children.create!(name: 'Pessoal')   # herda tipo, moeda, dono e linha do DRE
+  #   pessoal.children.create!(name: 'Salarios')
   #
-  # O saldo so muda por lancamentos; o saldo inicial e uma entrada.
+  # Tipos: asset (ativo), liability (passivo), equity (patrimonio liquido),
+  # revenue (receita), expense (despesa). Saldos sao Money no sentido natural
+  # do tipo (receita positiva quando ha vendas, despesa positiva quando ha gastos).
   class Account < ApplicationRecord
-    belongs_to :owner, polymorphic: true, optional: true
-    has_many :entries, -> { order(:id) }, dependent: :restrict_with_exception, inverse_of: :account
+    include Ledger::Account::Hierarchy
+    include Ledger::Account::Balances
 
-    monetize :balance_cents, with_model_currency: :currency
+    DEBIT_NORMAL = %w[asset expense].freeze
+
+    enum :kind, { asset: 'asset', liability: 'liability', equity: 'equity', revenue: 'revenue',
+                  expense: 'expense' }, validate: true
+    enum :dre_line, { gross_revenue: 'gross_revenue', deductions: 'deductions', costs: 'costs',
+                      operating_expenses: 'operating_expenses', financial_result: 'financial_result',
+                      income_taxes: 'income_taxes' }, prefix: :dre, validate: { allow_nil: true }
+
+    belongs_to :owner, polymorphic: true, optional: true
+    has_many :entries, dependent: :restrict_with_exception, inverse_of: :account
 
     attribute :currency, default: -> { Ledger.currency }
-    attr_readonly :currency
-
     normalizes :currency, with: ->(value) { value.to_s.strip.upcase }
+    normalizes :code, with: ->(value) { value.to_s.strip.presence }
 
-    validates :name, presence: true, uniqueness: { scope: %i[owner_type owner_id] }
+    validates :name, presence: true, uniqueness: { scope: %i[owner_type owner_id parent_id] }
+    validates :code, uniqueness: { scope: %i[owner_type owner_id] }, allow_nil: true
     validate :currency_known
-    validate :starts_empty, on: :create
+    validate :structure_frozen, on: :update
 
-    # Opcoes (todas opcionais): description:, category:, occurred_at:, source:,
-    # metadata:, idempotency_key: (repetir a chave devolve o lancamento ja gravado).
-    def inflow!(amount, **)
-      Posting.post!(self, direction: :inflow, amount:, **)
+    scope :active, -> { where(archived_at: nil) }
+
+    def debit_normal?
+      DEBIT_NORMAL.include?(kind)
     end
 
-    # Sem saldo suficiente: Ledger::InsufficientFunds (a menos que allow_negative_balance).
-    def outflow!(amount, **)
-      Posting.post!(self, direction: :outflow, amount:, **)
+    # +1 para contas de saldo devedor (ativo, despesa), -1 para as credoras.
+    def sign
+      debit_normal? ? 1 : -1
     end
 
-    def transfer!(to:, amount:, **)
+    def owner_ref
+      [owner_type, owner_id]
+    end
+
+    def archived?
+      archived_at.present?
+    end
+
+    # Fora de uso: some das opcoes para lancamentos novos, mas o historico fica.
+    def archive!
+      update!(archived_at: Time.current)
+    end
+
+    def unarchive!
+      update!(archived_at: nil)
+    end
+
+    # Atalhos de duas partidas (o dinheiro sai de `from` e entra nesta conta, ou o contrario).
+    #   caixa.inflow!(150, from: vendas, description: 'Venda #42')
+    #   caixa.outflow!(40, to: frete)
+    def inflow!(amount, from:, **)
+      Ledger.transfer(from:, to: self, amount:, **)
+    end
+
+    def outflow!(amount, to:, **)
       Ledger.transfer(from: self, to:, amount:, **)
-    end
-
-    # Lancamentos por data do fato (occurred_at), para extrato.
-    def statement(from: nil, to: nil)
-      entries.occurred_between(from, to).reorder(:occurred_at, :id)
-    end
-
-    # Totais do periodo, em Money: { inflow:, outflow:, net: }.
-    def summary(from: nil, to: nil)
-      totals = entries.occurred_between(from, to).reorder(nil).group(:direction).sum(:amount_cents)
-      inflow = money(totals.fetch('inflow', 0))
-      outflow = money(totals.fetch('outflow', 0))
-      { inflow:, outflow:, net: inflow - outflow }
-    end
-
-    # Saldo considerando so o que aconteceu ate `time` (lancamentos retroativos inclusos).
-    def balance_at(time)
-      summary(to: time)[:net]
-    end
-
-    def money(cents)
-      Money.new(cents, currency)
     end
 
     private
@@ -67,8 +79,14 @@ module Ledger
       errors.add(:currency, :inclusion) unless Money::Currency.find(currency)
     end
 
-    def starts_empty
-      errors.add(:balance_cents, :present) unless balance_cents.zero?
+    # Tipo, moeda e dono definem o sinal e a moeda das partidas: nao mudam
+    # depois que a conta tem filhas ou lancamentos.
+    def structure_frozen
+      return unless will_save_change_to_kind? || will_save_change_to_currency? ||
+                    will_save_change_to_owner_id? || will_save_change_to_owner_type?
+      return unless entries.exists? || children.exists?
+
+      errors.add(:base, :structure_frozen, message: 'tem filhas ou lancamentos: tipo, moeda e dono nao mudam')
     end
   end
 end

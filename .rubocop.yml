@@ -75,6 +75,10 @@ RSpec/MultipleExpectations:
 RSpec/NestedGroups:
   Max: 4
 
+# Specs contabeis montam um pequeno plano de contas (caixa, vendas, despesas...).
+RSpec/MultipleMemoizedHelpers:
+  Max: 10
+
 # Specs escritos em portugues.
 RSpec/ContextWording:
   Prefixes:

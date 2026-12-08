@@ -14,7 +14,7 @@ gem 'tzinfo-data', platforms: %i[windows jruby]
 # --- Engines internas (engines/) --------------------------------------------
 gem 'brasil_pagamentos', path: 'engines/brasil_pagamentos' # pagamentos Pix/cartao + webhooks (Mercado Pago)
 gem 'identity', path: 'engines/identity' # autenticacao (sessoes, senha, e-mail, 2FA)
-gem 'ledger', path: 'engines/ledger' # livro caixa (entradas, saidas, transferencias, estornos)
+gem 'ledger', path: 'engines/ledger' # livro contabil (partidas dobradas, plano de contas, DRE, balanco)
 
 # --- API ------------------------------------------------------------------
 gem 'alba', '~> 4.0' # serializacao JSON (app/serializers)

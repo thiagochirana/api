@@ -6,7 +6,7 @@ Gem::Specification.new do |spec|
   spec.name = 'ledger'
   spec.version = Ledger::VERSION
   spec.authors = ['API']
-  spec.summary = 'Livro caixa para Rails: entradas, saidas, transferencias e estornos com saldo consistente.'
+  spec.summary = 'Livro contabil em partidas dobradas para Rails: plano de contas em arvore, fechamento, DRE e balanco.'
   spec.required_ruby_version = '>= 4.0'
   spec.metadata['rubygems_mfa_required'] = 'true'
 
