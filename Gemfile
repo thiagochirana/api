@@ -72,5 +72,5 @@ group :test do
   gem 'rspec-openapi', '~> 0.37' # OPENAPI=1 bundle exec rspec -> doc/openapi.yaml
   gem 'shoulda-matchers', '~> 8.0'
   gem 'simplecov', require: false
-  gem 'webmock', '~> 4.0'
+  gem 'webmock', '~> 5.1'
 end
