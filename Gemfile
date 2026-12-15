@@ -26,7 +26,7 @@ gem 'rack-cors', '~> 3.0'      # CORS (config/initializers/cors.rb)
 gem 'rails-i18n', '~> 8.1'     # traducoes pt-BR do Rails
 
 # --- Jobs / cache ---------------------------------------------------------
-gem 'redis', '~> 5.4' # Rails.cache em producao (redis_cache_store)
+gem 'redis', '~> 6.1' # Rails.cache em producao (redis_cache_store)
 gem 'sidekiq', '~> 8.1'
 gem 'sidekiq-cron', '~> 2.4'
 
