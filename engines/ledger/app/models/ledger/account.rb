@@ -31,6 +31,7 @@ module Ledger
 
     validates :name, presence: true, uniqueness: { scope: %i[owner_type owner_id parent_id] }
     validates :code, uniqueness: { scope: %i[owner_type owner_id] }, allow_nil: true
+    validates :owner_type, :owner_id, presence: true, unless: -> { Ledger.allow_global_book }
     validate :currency_known
     validate :structure_frozen, on: :update
 

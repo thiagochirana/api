@@ -57,6 +57,10 @@ module Identity
       Identity::Mailer.with(user: self, locale: I18n.locale.to_s).email_confirmation.deliver_later
     end
 
+    def send_account_exists_notice
+      Identity::Mailer.with(user: self, locale: I18n.locale.to_s).account_exists.deliver_later
+    end
+
     def send_password_reset
       Identity::Mailer.with(user: self, locale: I18n.locale.to_s).password_reset.deliver_later
     end

@@ -28,10 +28,10 @@ paths:
               - email_confirmation
             example:
               email_confirmation:
-                token: eyJfcmFpbHMiOnsiZGF0YSI6WzQ4MSwidXNlcjU1QGV4YW1wbGUuY29tIl0sImV4cCI6IjIwMjYtMTItMDdUMjA6NDg6MjcuNTcxWiIsInB1ciI6IlVzZXJcbmVtYWlsX2NvbmZpcm1hdGlvblxuMTcyODAwIn19--c01f553e4536c1d0fa2df8a190781b9cf5cd54bc
+                token: eyJfcmFpbHMiOnsiZGF0YSI6WzgyNiwidXNlcjE4QGV4YW1wbGUuY29tIl0sImV4cCI6IjIwMjYtMTItMTdUMjI6Mjg6MjEuMDkxWiIsInB1ciI6IlVzZXJcbmVtYWlsX2NvbmZpcm1hdGlvblxuMTcyODAwIn19--950e34dd9ee101f6644c0ecf3d08fd93527c6109
       responses:
         '204':
-          description: confirma o e-mail sem precisar estar logado
+          description: e idempotente
         '422':
           description: responde unprocessable_content em application/problem+json
           content:
@@ -82,7 +82,7 @@ paths:
                 status: 422
                 detail: Os dados enviados são inválidos.
                 instance: "/api/v1/email_confirmation"
-                request_id: 523b9f87-9180-4229-8ca2-523cb92ee16e
+                request_id: 1fa2bbdc-09c1-46fd-87cb-1dff415018ff
                 errors:
                   token:
                   - code: invalid
@@ -97,7 +97,7 @@ paths:
         required: true
         schema:
           type: string
-        example: Bearer ANZy24KsQrn2T2ToxgzVBJar8qL8PCcRh72EiEmt
+        example: Bearer A9BBis5cuuoFru9snC4triyuYGUVaP2PUMfR2spj
       requestBody:
         content:
           application/x-www-form-urlencoded:
@@ -140,7 +140,7 @@ paths:
                 status: 401
                 detail: É preciso estar autenticado para acessar este recurso.
                 instance: "/api/v1/email_confirmation"
-                request_id: fc327e2d-aa07-4d9e-be54-fababf9e1b96
+                request_id: 8220c442-f7d8-4d83-a937-471239439b8e
         '409':
           description: responde conflict em application/problem+json
           content:
@@ -173,7 +173,7 @@ paths:
                 status: 409
                 detail: Este e-mail já foi confirmado.
                 instance: "/api/v1/email_confirmation"
-                request_id: 4737c89b-2e69-45cb-a9eb-9832591fde24
+                request_id: dd994de1-1be1-4cd1-acbd-3e567ed009e3
   "/api/v1/me":
     get:
       summary: show
@@ -185,13 +185,13 @@ paths:
         required: false
         schema:
           type: string
-        example: fr-FR
+        example: en-US,en;q=0.9
       - name: Authorization
         in: header
         required: false
         schema:
           type: string
-        example: Bearer FJzdDT6WAsepciaRGhgWCDZkfweFLJac2MdBzUM1
+        example: Bearer FUz25xwCc2T8qnB7B31rDA935MWyu8CLjhFSBno9
       responses:
         '200':
           description: retorna um token que autentica as proximas requisicoes
@@ -209,33 +209,35 @@ paths:
                         type: string
                       email:
                         type: string
+                      email_confirmed_at:
+                        type: 'null'
                       created_at:
                         type: string
                       updated_at:
                         type: string
-                      email_confirmed_at:
-                        type: 'null'
                       two_factor_enabled:
                         type: boolean
                     required:
                     - id
                     - name
                     - email
+                    - email_confirmed_at
                     - created_at
                     - updated_at
+                    - two_factor_enabled
                 required:
                 - data
               example:
                 data:
-                  id: 488
-                  name: Calebe Figueira
-                  email: user62@example.com
-                  created_at: '2026-12-05T17:48:27.723-03:00'
-                  updated_at: '2026-12-05T17:48:27.723-03:00'
+                  id: 854
+                  name: João Vitor da Gama Neto
+                  email: user46@example.com
                   email_confirmed_at:
+                  created_at: '2026-12-15T19:28:21.514-03:00'
+                  updated_at: '2026-12-15T19:28:21.514-03:00'
                   two_factor_enabled: false
         '401':
-          description: cai no padrao para idioma nao suportado
+          description: faz logout com "current"
           content:
             application/problem+json:
               schema:
@@ -266,7 +268,7 @@ paths:
                 status: 401
                 detail: É preciso estar autenticado para acessar este recurso.
                 instance: "/api/v1/me"
-                request_id: d1c7afc9-7961-4282-b2dc-cfeb89fbdea8
+                request_id: 8d5030dd-d2f6-490a-9b44-8258cde82a8f
   "/api/v1/nao-existe":
     get:
       summary: GET /api/v1/nao-existe
@@ -303,7 +305,7 @@ paths:
                 status: 404
                 detail: O recurso solicitado não foi encontrado.
                 instance: "/api/v1/nao-existe"
-                request_id: 6bc2b2a8-52d8-48b3-a708-c431026c5e98
+                request_id: bf204f9a-5c4b-4101-86e5-dfd26c46e218
   "/api/v1/password":
     patch:
       summary: update
@@ -315,7 +317,7 @@ paths:
         required: true
         schema:
           type: string
-        example: Bearer Sek1hcqfPqmPgqcaBCUpv7eRWF9DovfW9H3PWctP
+        example: Bearer j4y7Tkf7uadhGq4PN8KfeBKKji4vmWbCtsgLMW78
       responses:
         '204':
           description: troca a senha
@@ -351,7 +353,7 @@ paths:
                 status: 401
                 detail: É preciso estar autenticado para acessar este recurso.
                 instance: "/api/v1/password"
-                request_id: 633a171b-fc37-479c-b623-e19234101a1a
+                request_id: '0810b7d0-c2ca-4dea-827a-de5d0f3aab82'
         '403':
           description: responde forbidden em application/problem+json
           content:
@@ -388,7 +390,7 @@ paths:
                 detail: Confirme sua identidade com o código da verificação em duas
                   etapas.
                 instance: "/api/v1/password"
-                request_id: 7a804b11-30dd-415c-b482-54f1cbf0370c
+                request_id: 0b59a024-fbb1-43ba-aa1b-5eaac1cb0890
                 code: two_factor_required
         '422':
           description: responde unprocessable_content em application/problem+json
@@ -412,7 +414,7 @@ paths:
                   errors:
                     type: object
                     properties:
-                      password:
+                      password_challenge:
                         type: array
                         items:
                           type: object
@@ -424,7 +426,7 @@ paths:
                           required:
                           - code
                           - message
-                      password_challenge:
+                      password:
                         type: array
                         items:
                           type: object
@@ -450,14 +452,14 @@ paths:
                 status: 422
                 detail: Os dados enviados são inválidos.
                 instance: "/api/v1/password"
-                request_id: '06745929-9af4-4233-b7db-b6e4aa62e237'
+                request_id: 313ede4b-0c73-487b-ad40-67404657f7a0
                 errors:
-                  password:
-                  - code: blank
-                    message: não pode ficar em branco
                   password_challenge:
                   - code: invalid
                     message: não é válido
+                  password:
+                  - code: blank
+                    message: não pode ficar em branco
       requestBody:
         content:
           application/json:
@@ -505,7 +507,7 @@ paths:
               - password_reset
             example:
               password_reset:
-                token: eyJfcmFpbHMiOnsiZGF0YSI6WzUwNywiYVVJNlpWWmY3TyJdLCJleHAiOiIyMDI2LTEyLTA1VDIxOjAzOjI3Ljk5MloiLCJwdXIiOiJVc2VyXG5wYXNzd29yZF9yZXNldFxuOTAwIn19--f0cfa32312fa5cfd75bc0952061f2523fdb3f9e9
+                token: eyJfcmFpbHMiOnsiZGF0YSI6WzgzMCwiaWdxRmhLdlE2dyJdLCJleHAiOiIyMDI2LTEyLTE1VDIyOjQzOjIxLjE2MVoiLCJwdXIiOiJVc2VyXG5wYXNzd29yZF9yZXNldFxuOTAwIn19--0aa73fa6f958df8a9fe8620e80e56da23b7c5540
                 password: senha-nova-123
       responses:
         '204':
@@ -570,7 +572,7 @@ paths:
                 status: 422
                 detail: Os dados enviados são inválidos.
                 instance: "/api/v1/password_reset"
-                request_id: 6f5c99e7-5746-42ae-85cd-c7a7cf5b52f0
+                request_id: 1b61234e-ff62-47e8-8498-a467a2676692
                 errors:
                   token:
                   - code: invalid
@@ -599,10 +601,11 @@ paths:
               - password_reset
             example:
               password_reset:
-                email: USER82@EXAMPLE.COM
+                email: ninguem@example.com
       responses:
         '202':
-          description: envia o e-mail de redefinicao
+          description: responde igual para e-mail inexistente (nao revela quem tem
+            conta)
   "/api/v1/sessions":
     get:
       summary: index
@@ -620,10 +623,10 @@ paths:
         required: false
         schema:
           type: integer
-        example: 2
+        example: 1000
       responses:
         '200':
-          description: lista so as sessoes ativas do usuario, paginadas
+          description: marca a sessao atual
           headers:
             link:
               schema:
@@ -666,18 +669,19 @@ paths:
                           - 'null'
                         expires_at:
                           type: string
+                        two_factor_verified_at:
+                          type: 'null'
                         created_at:
                           type: string
                         current:
                           type: boolean
-                        two_factor_verified_at:
-                          type: 'null'
                       required:
                       - id
                       - ip_address
                       - user_agent
                       - last_used_at
                       - expires_at
+                      - two_factor_verified_at
                       - created_at
                       - current
                   meta:
@@ -714,29 +718,37 @@ paths:
                 - meta
               example:
                 data:
-                - id: 414
+                - id: 715
                   ip_address:
                   user_agent:
-                  last_used_at: '2026-12-05T17:48:27.824-03:00'
-                  expires_at: '2027-01-04T17:48:27.820-03:00'
+                  last_used_at: '2026-12-15T19:28:21.359-03:00'
+                  expires_at: '2027-01-14T19:28:21.356-03:00'
                   two_factor_verified_at:
-                  created_at: '2026-12-05T17:48:27.821-03:00'
+                  created_at: '2026-12-15T19:28:21.356-03:00'
                   current: true
-                - id: 411
-                  ip_address: 49.246.176.39
+                - id: 712
+                  ip_address: 133.41.134.172
                   user_agent: RSpec
                   last_used_at:
-                  expires_at: '2027-01-04T17:48:27.810-03:00'
+                  expires_at: '2027-01-14T19:28:21.346-03:00'
                   two_factor_verified_at:
-                  created_at: '2026-12-05T17:48:27.810-03:00'
+                  created_at: '2026-12-15T19:28:21.347-03:00'
+                  current: false
+                - id: 711
+                  ip_address: 172.103.58.145
+                  user_agent: RSpec
+                  last_used_at:
+                  expires_at: '2027-01-14T19:28:21.344-03:00'
+                  two_factor_verified_at:
+                  created_at: '2026-12-15T19:28:21.345-03:00'
                   current: false
                 meta:
                   pagination:
                     page: 1
-                    limit: 2
+                    limit: 20
                     count: 3
-                    pages: 2
-                    next: 2
+                    pages: 1
+                    next:
                     previous:
         '401':
           description: responde unauthorized em application/problem+json
@@ -770,7 +782,7 @@ paths:
                 status: 401
                 detail: É preciso estar autenticado para acessar este recurso.
                 instance: "/api/v1/sessions"
-                request_id: 30066ac2-7768-448c-a65b-d61ece3df3e5
+                request_id: 429d1ccf-ec5f-4815-8333-080ee7f6e4d8
     post:
       summary: create
       tags:
@@ -808,7 +820,7 @@ paths:
                 status: 401
                 detail: E-mail ou senha inválidos.
                 instance: "/api/v1/sessions"
-                request_id: e46157db-d64c-43bc-b24b-a8167bc25816
+                request_id: a1b1ff1c-cf10-4e03-8549-2377fd2bde4f
   "/api/v1/sessions/{id}":
     delete:
       summary: destroy
@@ -820,16 +832,18 @@ paths:
         required: true
         schema:
           type: string
-        example: Bearer d1K9TXsGxFwEk7xzqJu84sAEgMDL8dmxbUD2op96
+        example: Bearer oMB1Sv7NDDaj9d9tSXXxutaxw8TCxzQSJwosYwed
       - name: id
         in: path
         required: true
         schema:
-          type: integer
-        example: 431
+          oneOf:
+          - type: integer
+          - type: string
+        example: current
       responses:
         '204':
-          description: revoga outra sessao do proprio usuario
+          description: a sessao pendente pode sair, mas nao encerrar outras sessoes
         '404':
           description: responde not_found em application/problem+json
           content:
@@ -861,8 +875,8 @@ paths:
                 title: Not Found
                 status: 404
                 detail: O recurso solicitado não foi encontrado.
-                instance: "/api/v1/sessions/431"
-                request_id: 4be9aeff-dc39-4d28-b082-d53e947937a8
+                instance: "/api/v1/sessions/700"
+                request_id: 207e6b18-732b-469d-97b0-dafbe4b27fd1
   "/api/v1/two_factor":
     delete:
       summary: destroy
@@ -874,10 +888,10 @@ paths:
         required: true
         schema:
           type: string
-        example: Bearer nAMfEL3hFrJeUpsmZcebvcWWQWrkfQU5dA3Tk8vY
+        example: Bearer StNiv2UDkDU7FZcmdMHVihDDEeyiWFeVMLrKzoxz
       responses:
         '204':
-          description: libera as rotas que exigem 2FA so para esta sessao
+          description: desativa
         '403':
           description: responde forbidden em application/problem+json
           content:
@@ -914,7 +928,7 @@ paths:
                 detail: Confirme sua identidade com o código da verificação em duas
                   etapas.
                 instance: "/api/v1/two_factor"
-                request_id: 19cf7b0b-2b54-471b-bc0e-d74e51a701b5
+                request_id: fa0781dd-21d5-41e5-a76c-076e0787bddd
                 code: two_factor_required
     patch:
       summary: update
@@ -926,28 +940,11 @@ paths:
         required: true
         schema:
           type: string
-        example: Bearer 6p9nEsVageaytXhcr7Ls4GdX5KAr4Q8be88ehSoE
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                two_factor:
-                  type: object
-                  properties:
-                    code:
-                      type: string
-                  required:
-                  - code
-              required:
-              - two_factor
-            example:
-              two_factor:
-                code: '232226'
+        example: Bearer DRvq4sqJNy87zPqAyNGs6xz5tvMqpisx6XAhWHFi
       responses:
         '200':
-          description: ativa com um codigo valido e devolve os codigos de recuperacao
+          description: deixa a sessao atual validada (nao pede o codigo de novo em
+            seguida)
           content:
             application/json:
               schema:
@@ -969,18 +966,18 @@ paths:
                 - data
               example:
                 data:
-                  enabled_at: '2026-12-05T17:48:26.955-03:00'
+                  enabled_at: '2026-12-15T19:28:21.674-03:00'
                   recovery_codes:
-                  - qf6mb-iwyze
-                  - p4d2q-2de4g
-                  - uogdk-mqmgq
-                  - v628a-norbh
-                  - udbvd-pumyl
-                  - 9icay-zmysa
-                  - yvs9w-oke4u
-                  - 3jtx1-4nnl6
-                  - t5pwl-nqlc3
-                  - ellu8-6tkjr
+                  - 7mxrh-pujfg
+                  - fqfm6-nrnrn
+                  - ehuia-tyhti
+                  - 2jwgo-ozeqz
+                  - 1y9le-8ikpl
+                  - fjjsh-pw1dd
+                  - kqajt-ijjyd
+                  - 6c4rp-uxwut
+                  - vxtnb-dif25
+                  - ubiwe-mpbwi
         '404':
           description: responde not_found em application/problem+json
           content:
@@ -1013,7 +1010,7 @@ paths:
                 status: 404
                 detail: O recurso solicitado não foi encontrado.
                 instance: "/api/v1/two_factor"
-                request_id: 6282a512-11f0-462c-ba26-6e509a977c6d
+                request_id: 12fa1ed1-1b2e-468b-8bbb-4702df04f8f1
         '409':
           description: responde conflict em application/problem+json
           content:
@@ -1046,7 +1043,7 @@ paths:
                 status: 409
                 detail: A verificação em duas etapas já está ativa.
                 instance: "/api/v1/two_factor"
-                request_id: 593585d6-b695-4b9a-93b4-d8d74b9a9f48
+                request_id: f76fa932-a042-4610-bbe0-3fed99b13019
         '422':
           description: responde unprocessable_content em application/problem+json
           content:
@@ -1097,11 +1094,29 @@ paths:
                 status: 422
                 detail: Os dados enviados são inválidos.
                 instance: "/api/v1/two_factor"
-                request_id: d9224444-20a9-4600-8ecd-d748c2ac2291
+                request_id: 0c8187cf-e378-4cbf-9a35-9954a573d9e7
                 errors:
                   code:
                   - code: invalid
                     message: não é válido
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                two_factor:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                  required:
+                  - code
+              required:
+              - two_factor
+            example:
+              two_factor:
+                code: '258853'
     post:
       summary: create
       tags:
@@ -1112,7 +1127,7 @@ paths:
         required: true
         schema:
           type: string
-        example: Bearer invalido
+        example: Bearer 4QWFYRdE8phmtHf5jpQMHeyQTfJTMzEATExeC1n8
       requestBody:
         content:
           application/x-www-form-urlencoded:
@@ -1142,8 +1157,8 @@ paths:
                 - data
               example:
                 data:
-                  secret: ICAVIMIJGIBIFB5AIH6V36QPISALSD4Q
-                  provisioning_uri: otpauth://totp/API:user19%40example.com?secret=ICAVIMIJGIBIFB5AIH6V36QPISALSD4Q&issuer=API
+                  secret: 7JAWK47DLPICBBBKNDJBUBQOTK4E5AP2
+                  provisioning_uri: otpauth://totp/API:user52%40example.com?secret=7JAWK47DLPICBBBKNDJBUBQOTK4E5AP2&issuer=API
         '401':
           description: responde unauthorized em application/problem+json
           content:
@@ -1176,7 +1191,7 @@ paths:
                 status: 401
                 detail: É preciso estar autenticado para acessar este recurso.
                 instance: "/api/v1/two_factor"
-                request_id: 9d80517a-4df0-47c1-8d09-d080943077aa
+                request_id: e87d4399-8ec7-4e38-bb7b-196e9b13ee48
         '409':
           description: responde conflict em application/problem+json
           content:
@@ -1209,7 +1224,7 @@ paths:
                 status: 409
                 detail: A verificação em duas etapas já está ativa.
                 instance: "/api/v1/two_factor"
-                request_id: 2a479720-f7c8-4681-bb96-9c4e2a2d9084
+                request_id: 68be8947-80e5-495a-909e-4231a2278e77
   "/api/v1/two_factor_verification":
     post:
       summary: create
@@ -1262,13 +1277,13 @@ paths:
                 - data
               example:
                 data:
-                  id: 437
+                  id: 675
                   ip_address:
                   user_agent:
-                  last_used_at: '2026-12-05T17:48:28.253-03:00'
-                  expires_at: '2027-01-04T17:48:28.249-03:00'
-                  two_factor_verified_at: '2026-12-05T17:48:28.258-03:00'
-                  created_at: '2026-12-05T17:48:28.250-03:00'
+                  last_used_at: '2026-12-15T19:28:20.680-03:00'
+                  expires_at: '2027-01-14T19:28:20.676-03:00'
+                  two_factor_verified_at: '2026-12-15T19:28:20.685-03:00'
+                  created_at: '2026-12-15T19:28:20.677-03:00'
                   current: true
         '401':
           description: responde unauthorized em application/problem+json
@@ -1302,7 +1317,7 @@ paths:
                 status: 401
                 detail: É preciso estar autenticado para acessar este recurso.
                 instance: "/api/v1/two_factor_verification"
-                request_id: 6db11919-1e9a-4598-83b1-87565f57d4d5
+                request_id: ee0fc76e-5ca6-45b3-b01e-69d84647d93a
         '409':
           description: responde conflict em application/problem+json
           content:
@@ -1335,7 +1350,7 @@ paths:
                 status: 409
                 detail: A verificação em duas etapas não está ativa.
                 instance: "/api/v1/two_factor_verification"
-                request_id: 3d7753cc-79f3-477c-bd8c-c4e11076c5e5
+                request_id: 9fbcb2ea-ce49-439b-aa10-217c25041f2e
         '422':
           description: responde unprocessable_content em application/problem+json
           content:
@@ -1386,7 +1401,7 @@ paths:
                 status: 422
                 detail: Os dados enviados são inválidos.
                 instance: "/api/v1/two_factor_verification"
-                request_id: c81c677e-966a-4633-b062-61e6c619f81b
+                request_id: 3607e768-a501-46e0-bd84-21a968da3379
                 errors:
                   code:
                   - code: invalid
@@ -1408,54 +1423,44 @@ paths:
               - two_factor_verification
             example:
               two_factor_verification:
-                code: '508124'
+                code: '811369'
   "/api/v1/users":
     post:
       summary: create
       tags:
       - Api::V1::User
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    email:
+                      type: string
+                    password:
+                      type: string
+                    id:
+                      type: integer
+                  required:
+                  - name
+                  - email
+                  - password
+              required:
+              - user
+            example:
+              user:
+                name: Fulano
+                email: fulano@example.com
+                password: password123
+                id: 999999
       responses:
-        '201':
-          description: cria o usuario
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      id:
-                        type: integer
-                      name:
-                        type: string
-                      email:
-                        type: string
-                      created_at:
-                        type: string
-                      updated_at:
-                        type: string
-                      email_confirmed_at:
-                        type: 'null'
-                      two_factor_enabled:
-                        type: boolean
-                    required:
-                    - id
-                    - name
-                    - email
-                    - created_at
-                    - updated_at
-                required:
-                - data
-              example:
-                data:
-                  id: 477
-                  name: Fulano
-                  email: fulano@example.com
-                  created_at: '2026-12-05T17:48:27.507-03:00'
-                  updated_at: '2026-12-05T17:48:27.507-03:00'
-                  email_confirmed_at:
-                  two_factor_enabled: false
+        '202':
+          description: avisa o dono do e-mail
         '400':
           description: responde bad_request em application/problem+json
           content:
@@ -1489,7 +1494,7 @@ paths:
                 detail: A requisição está malformada ou faltam parâmetros obrigatórios.
                   (user)
                 instance: "/api/v1/users"
-                request_id: 5f1ffd9b-c354-405c-9eca-ed2f28074c0f
+                request_id: 802aaeeb-513d-423c-a737-adc77ab19fdd
         '422':
           description: responde unprocessable_content em application/problem+json
           content:
@@ -1512,30 +1517,6 @@ paths:
                   errors:
                     type: object
                     properties:
-                      name:
-                        type: array
-                        items:
-                          type: object
-                          properties:
-                            code:
-                              type: string
-                            message:
-                              type: string
-                          required:
-                          - code
-                          - message
-                      email:
-                        type: array
-                        items:
-                          type: object
-                          properties:
-                            code:
-                              type: string
-                            message:
-                              type: string
-                          required:
-                          - code
-                          - message
                       password:
                         type: array
                         items:
@@ -1548,8 +1529,19 @@ paths:
                           required:
                           - code
                           - message
+                      name:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                            message:
+                              type: string
+                          required:
+                          - code
+                          - message
                     required:
-                    - email
                     - password
                     - name
                 required:
@@ -1566,46 +1558,14 @@ paths:
                 status: 422
                 detail: Os dados enviados são inválidos.
                 instance: "/api/v1/users"
-                request_id: 35c371fb-1d71-4141-ae71-90b012d83675
+                request_id: 1105f0a4-ba64-47df-b55a-982b165fe33a
                 errors:
-                  name:
-                  - code: blank
-                    message: não pode ficar em branco
-                  email:
-                  - code: taken
-                    message: já está em uso
                   password:
                   - code: too_short
                     message: 'é muito curto (mínimo: 8 caracteres)'
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                user:
-                  type: object
-                  properties:
-                    name:
-                      type: string
-                    email:
-                      type: string
-                    password:
-                      type: string
-                    id:
-                      type: integer
-                  required:
-                  - name
-                  - email
-                  - password
-              required:
-              - user
-            example:
-              user:
-                name: Fulano
-                email: fulano@example.com
-                password: password123
-                id: 999999
+                  name:
+                  - code: blank
+                    message: não pode ficar em branco
   "/confirmed_only":
     get:
       summary: GET /confirmed_only
@@ -1615,7 +1575,7 @@ paths:
         required: true
         schema:
           type: string
-        example: Bearer c3of7FHbxSYQGJGhBAM1ph6Bn5YAf7Vnkk3rLU6G
+        example: Bearer sEQHrxD5RC3aac7MTuutmK1JBumsAecLFtUQzyBP
       - name: action
         in: path
         required: true
@@ -1666,7 +1626,7 @@ paths:
                 status: 403
                 detail: Confirme seu e-mail para continuar.
                 instance: "/confirmed_only"
-                request_id: a7bd2601-fad3-4bd2-a3c2-036228796a60
+                request_id: d85b123c-4cad-4358-8fa9-7836beee17a4
                 code: email_not_confirmed
   "/up":
     get:

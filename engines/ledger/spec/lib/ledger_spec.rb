@@ -111,4 +111,23 @@ RSpec.describe Ledger do
       expect([caixa.balance, banco.balance]).to eq([brl(50), brl(150)])
     end
   end
+
+  describe 'dono do livro', :owner_required do
+    let(:loja) { create(:user) }
+
+    it 'exige dono na conta e nas operacoes do livro' do
+      expect(build(:ledger_account)).not_to be_valid
+      expect { Ledger::Account.tree(owner: nil) }.to raise_error(ArgumentError, /dono do livro/)
+      expect { described_class.close_period!(owner: nil, through: Date.current) }.to raise_error(ArgumentError)
+    end
+
+    it 'funciona normalmente com dono' do
+      caixa = create(:ledger_account, owner: loja, name: 'Caixa')
+      vendas = create(:ledger_account, :revenue, owner: loja, name: 'Vendas')
+
+      caixa.inflow!(10, from: vendas)
+      expect(caixa.balance).to eq(brl(10))
+      expect(Ledger::Account.tree(owner: loja).map { it.account.name }).to eq(%w[Caixa Vendas])
+    end
+  end
 end

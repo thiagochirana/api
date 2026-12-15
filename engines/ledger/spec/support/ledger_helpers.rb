@@ -17,4 +17,13 @@ end
 
 RSpec.configure do |config|
   config.include LedgerHelpers, file_path: %r{engines/ledger/spec}
+
+  # A maior parte dos specs usa o livro global (owner: nil); os que testam o
+  # dono obrigatorio usam a tag :owner_required.
+  config.around(file_path: %r{engines/ledger/spec}) do |example|
+    Ledger.allow_global_book = !example.metadata[:owner_required]
+    example.run
+  ensure
+    Ledger.allow_global_book = false
+  end
 end

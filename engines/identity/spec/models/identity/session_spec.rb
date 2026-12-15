@@ -49,6 +49,22 @@ RSpec.describe Identity::Session do
       expired = create(:identity_session, :expired)
       expect(described_class.authenticate_by_token(expired.token)).to be_nil
     end
+
+    it 'ignora sessao parada alem do prazo de inatividade' do
+      idle = create(:identity_session, :idle)
+      expect(described_class.authenticate_by_token(idle.token)).to be_nil
+
+      fresh = create(:identity_session)
+      travel Identity.session_idle_timeout + 1.minute
+      expect(described_class.authenticate_by_token(fresh.token)).to be_nil
+    end
+
+    it 'sem prazo de inatividade, vale ate expirar' do
+      idle = create(:identity_session, :idle)
+      allow(Identity).to receive(:session_idle_timeout).and_return(nil)
+
+      expect(described_class.authenticate_by_token(idle.token)).to eq(idle)
+    end
   end
 
   describe '#two_factor_verified?' do

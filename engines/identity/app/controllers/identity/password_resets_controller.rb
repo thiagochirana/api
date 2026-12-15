@@ -6,6 +6,8 @@ module Identity
   class PasswordResetsController < ApplicationController
     allow_unauthenticated_access
     rate_limit to: 5, within: 10.minutes, only: :create, name: 'password_reset', with: :too_many_requests
+    rate_limit to: 3, within: 1.hour, only: :create, name: 'password_reset_by_email',
+               by: email_rate_limit_key(:password_reset), with: :too_many_requests
     rate_limit to: 10, within: 10.minutes, only: :update, name: 'password_reset_update', with: :too_many_requests
 
     # POST /password_reset  { "password_reset": { "email": "..." } }

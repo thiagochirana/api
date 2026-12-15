@@ -37,7 +37,8 @@ gem 'sentry-rails', '~> 7.3'   # ativo so quando SENTRY_DSN estiver definido
 # --- Arquivos (Active Storage) --------------------------------------------
 gem 'active_storage_validations', '~> 4.1' # tamanho/formato/quantidade de anexos
 gem 'aws-sdk-s3', '~> 1.236', require: false
-gem 'image_processing', '~> 1.2'
+gem 'image_processing', '~> 2.3' # variantes de imagem; 2.x exige o processador explicito:
+gem 'ruby-vips', '~> 2.2', require: false # libvips (Dockerfile); o Active Storage carrega quando precisa
 
 # --- Dominio (especifico deste projeto; nao faz parte da base) ------------
 gem 'cpf_cnpj'

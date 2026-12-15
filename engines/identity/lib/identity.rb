@@ -33,7 +33,10 @@ module Identity
   mattr_accessor :email_confirmation_url
 
   # --- Prazos ------------------------------------------------------------------
+  # Prazo maximo da sessao, mesmo em uso.
   mattr_accessor :session_ttl, default: 30.days
+  # Sessao parada (sem requisicoes) por mais que isso expira antes. nil desliga.
+  mattr_accessor :session_idle_timeout, default: 7.days
   mattr_accessor :password_reset_ttl, default: 15.minutes
   mattr_accessor :email_confirmation_ttl, default: 2.days
   # Por quanto tempo um codigo 2FA validado libera as rotas com require_two_factor.

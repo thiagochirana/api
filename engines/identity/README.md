@@ -8,7 +8,10 @@ foi escrita para virar uma gem sem mudar o app.
 - Confirmacao de e-mail (Action Mailer + `generates_token_for`)
 - Recuperacao de senha ("esqueci a senha") e troca de senha logado
 - Encerramento das outras sessoes quando a senha muda
-- 2FA opcional (TOTP + codigos de recuperacao), exigido so nas rotas marcadas
+- Sessao expira no prazo maximo (`session_ttl`, 30 dias) ou parada (`session_idle_timeout`, 7 dias)
+- 2FA opcional (TOTP + codigos de recuperacao): quem ativou so acessa a API depois
+  de validar o codigo no login, e as rotas marcadas pedem o codigo de novo
+- Limite de tentativas por IP e por e-mail (login, redefinicao de senha, cadastro)
 
 ## Instalacao no app
 
@@ -79,10 +82,20 @@ class Api::V1::PaymentsController < Api::V1::BaseController
 end
 ```
 
-`require_two_factor`: quem nao ativou 2FA passa direto. Quem ativou precisa ter
-chamado `POST /two_factor_verification` nesta sessao ha menos de
+**2FA no login:** para quem ativou o 2FA, o `POST /sessions` devolve
+`two_factor_required: true` e uma sessao pendente. Ela responde 403
+`code=two_factor_required` em tudo ate o `POST /two_factor_verification`; antes
+disso so pode sair (`DELETE /sessions/current`). Actions do app que precisem
+funcionar com a sessao pendente usam `allow_pending_two_factor`.
+
+`require_two_factor` (acoes sensiveis): quem nao ativou 2FA passa direto. Quem
+ativou precisa ter validado um codigo nesta sessao ha menos de
 `Identity.two_factor_verification_ttl` (15 min). Ao receber `two_factor_required`,
 o cliente pede o codigo, valida e repete a requisicao.
+
+**Limite por e-mail:** `rate_limit ..., by: email_rate_limit_key(:session)` conta
+as tentativas pelo SHA-256 do e-mail enviado (ataques de varios IPs contra uma
+conta). Use o mesmo no cadastro do app.
 
 `Identity::Current.session` / `Identity::Current.user`: sessao e usuario da requisicao.
 
@@ -90,9 +103,9 @@ o cliente pede o codigo, valida e repete a requisicao.
 
 | Endpoint | Auth | |
 |---|---|---|
-| `POST /sessions` | nao | login `{session: {email, password}}`; devolve `token` (unica vez) |
+| `POST /sessions` | nao | login `{session: {email, password}}`; devolve `token` (unica vez) e `two_factor_required` |
 | `GET /sessions` | sim | sessoes ativas (paginado) |
-| `DELETE /sessions/current` | sim | logout |
+| `DELETE /sessions/current` | sim (pendente ok) | logout |
 | `DELETE /sessions/:id` | sim | revoga outra sessao |
 | `PATCH /password` | sim + 2FA | `{password: {password_challenge, password}}`; encerra as outras sessoes |
 | `POST /password_reset` | nao | `{password_reset: {email}}`; sempre 202 |
@@ -102,7 +115,11 @@ o cliente pede o codigo, valida e repete a requisicao.
 | `POST /two_factor` | sim | gera segredo + `provisioning_uri` (QR code) |
 | `PATCH /two_factor` | sim | `{two_factor: {code}}`; ativa e devolve `recovery_codes` (unica vez) |
 | `DELETE /two_factor` | sim + 2FA | desativa |
-| `POST /two_factor_verification` | sim | `{two_factor_verification: {code}}` ou `{recovery_code}` |
+| `POST /two_factor_verification` | sim (pendente ok) | `{two_factor_verification: {code}}` ou `{recovery_code}`; conclui o login |
+
+`user.send_account_exists_notice` manda ao dono do e-mail o aviso "voce ja tem
+conta" com o link de redefinir a senha (usado pelo cadastro do app para nao
+revelar quem tem conta).
 
 Os tokens de e-mail chegam ao front pela URL configurada; o front os envia
 para a API. Senha trocada invalida o token de redefinicao; e-mail trocado

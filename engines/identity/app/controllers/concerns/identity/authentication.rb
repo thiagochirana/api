@@ -9,17 +9,29 @@ module Identity
   #   allow_unauthenticated_access only: :create  # libera sem token
   #   require_confirmed_email only: :create       # exige e-mail confirmado
   #   require_two_factor only: :destroy           # exige 2FA recente (se o usuario usa 2FA)
+  #
+  # Quem tem 2FA ativo recebe no login uma sessao pendente: ela so acessa a
+  # API depois de validar um codigo (POST /two_factor_verification). As
+  # actions que precisam funcionar antes disso usam allow_pending_two_factor.
   module Authentication
     extend ActiveSupport::Concern
     include ActionController::HttpAuthentication::Token::ControllerMethods
 
     included do
       before_action :require_authentication
+      before_action :require_two_factor_login
     end
 
     class_methods do
       def allow_unauthenticated_access(**)
         skip_before_action(:require_authentication, **)
+        skip_before_action(:require_two_factor_login, **)
+      end
+
+      # Libera a action para sessoes que ainda nao validaram o 2FA do login
+      # (validar o codigo, sair).
+      def allow_pending_two_factor(**)
+        skip_before_action(:require_two_factor_login, **)
       end
 
       def require_confirmed_email(**)
@@ -31,6 +43,16 @@ module Identity
       # ha menos de Identity.two_factor_verification_ttl.
       def require_two_factor(**)
         before_action(:require_two_factor_verification, **)
+      end
+
+      # Chave para rate_limit por e-mail (barra ataques distribuidos em varios
+      # IPs contra uma conta). SHA-256: o e-mail nao fica em claro no cache.
+      #   rate_limit to: 10, within: 15.minutes, by: email_rate_limit_key(:session)
+      def email_rate_limit_key(scope)
+        lambda do
+          email = params.dig(scope, :email).to_s.strip.downcase
+          email.present? ? OpenSSL::Digest::SHA256.hexdigest(email) : 'blank'
+        end
       end
     end
 
@@ -49,6 +71,12 @@ module Identity
     def request_authentication
       response.headers['WWW-Authenticate'] = 'Bearer realm="api"'
       render_problem(:unauthorized)
+    end
+
+    def require_two_factor_login
+      return unless Identity::Current.session&.two_factor_pending?
+
+      render_problem(:forbidden, detail: I18n.t('identity.errors.two_factor_required'), code: 'two_factor_required')
     end
 
     def require_email_confirmation

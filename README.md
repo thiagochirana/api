@@ -40,8 +40,12 @@ bin/rspec                           # testes + cobertura (coverage/index.html, m
 OPENAPI=1 bin/rspec spec/requests   # regenera doc/openapi.yaml a partir dos request specs
 ```
 
-No GitHub, `.github/workflows/ci.yml` roda os testes (PostgreSQL de servico)
-em todo pull request e push na `main`; o relatorio de cobertura fica nos artefatos do job.
+No GitHub, `.github/workflows/ci.yml` roda em todo pull request e push na `main`:
+- **Seguranca:** `bundler-audit` (base de CVEs atualizada a cada execucao) e Brakeman;
+- **RSpec** com PostgreSQL de servico; o relatorio de cobertura fica nos artefatos do job.
+
+O Dependabot (`.github/dependabot.yml`) abre PRs semanais de gems e mensais de
+GitHub Actions e da imagem Docker.
 
 ## Convencoes da API
 
@@ -109,7 +113,13 @@ Trocar a senha encerra as outras sessoes.
   com backup; perder as chaves = perder os dados.
 
 Em controllers: `allow_unauthenticated_access`, `require_confirmed_email` e
-`require_two_factor` (2FA so e exigido de quem o ativou, e so nessas rotas).
+`require_two_factor` (pede o codigo 2FA de novo em acoes sensiveis). Quem ativou
+o 2FA so acessa a API depois de validar o codigo no login.
+
+Cadastro (`POST /api/v1/users`) responde `202` sem corpo, exista ou nao conta
+com o e-mail (nao revela quem e cliente): conta nova recebe o e-mail de
+confirmacao; e-mail ja cadastrado recebe um aviso com o link de redefinir a
+senha. Depois o usuario entra com `POST /api/v1/sessions`.
 
 ### Pagamentos
 Engine `engines/brasil_pagamentos` (independente do app): Pix e cartao, Mercado Pago por
@@ -183,6 +193,10 @@ A imagem do `Dockerfile` serve para os dois processos:
 | web | padrao (`./bin/rails server`; roda `db:prepare` antes) |
 | worker | `bundle exec sidekiq -C config/sidekiq.yml` |
 
+Em producao o app **nao sobe** se faltar `DATABASE_URL`, `REDIS_URL`, `APP_HOST`,
+`APP_HOSTS`, `FRONTEND_URL`, `MAILTRAP_API_KEY` ou as chaves de criptografia
+(`config/initializers/production_check.rb`; `SKIP_PRODUCTION_CHECK=1` pula).
+
 Variaveis de ambiente:
 
 | Variavel | Obrigatoria | Uso |
@@ -207,6 +221,11 @@ Variaveis de ambiente:
 | `EFI_WEBHOOK_URL` / `EFI_WEBHOOK_SECRET` | nao | `https://<api>/payments/webhooks/efi` e segredo enviado como `?hmac=` |
 | `APP_NAME` | nao | nome exibido no app autenticador (padrao `API`) |
 | `CORS_ORIGINS` | se houver front web | origens separadas por virgula |
-| `APP_HOSTS` | recomendado | restringe o header Host (protecao contra DNS rebinding) |
+| `APP_HOSTS` | sim | restringe o header Host (protecao contra DNS rebinding) |
+| `TRUSTED_PROXIES` | se o proxy usar IP publico | IPs/CIDRs do proxy da plataforma. Confira em staging que `request.remote_ip` traz o IP do cliente: os limites por IP e a lista de IPs da Efi dependem disso |
 | `SENTRY_DSN` | recomendado | rastreamento de erros |
 | `RAILS_MAX_THREADS`, `WEB_CONCURRENCY`, `SIDEKIQ_CONCURRENCY` | nao | ajuste de performance |
+
+**Memoria:** cada login/troca de senha usa 64 MiB (Argon2id, `Identity.argon2_options`).
+Reserve `RAILS_MAX_THREADS x WEB_CONCURRENCY x 64 MiB` alem do uso normal do app
+(padrao 3 x 2 = ~384 MiB no pico de logins simultaneos).

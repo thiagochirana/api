@@ -20,6 +20,16 @@ Rails.application.configure do
     config.host_authorization = { exclude: ->(request) { request.path == '/up' } }
   end
 
+  # --- IP do cliente -------------------------------------------------------
+  # request.remote_ip (limites por IP, lista de IPs da Efi, sessoes) pula os
+  # proxies confiaveis do X-Forwarded-For. O Rails ja confia nas redes privadas;
+  # se o proxy da plataforma usar IP publico, liste-o aqui:
+  # TRUSTED_PROXIES="203.0.113.0/24,198.51.100.7"
+  if ENV['TRUSTED_PROXIES'].present?
+    config.action_dispatch.trusted_proxies = ActionDispatch::RemoteIp::TRUSTED_PROXIES +
+                                             ENV['TRUSTED_PROXIES'].split(',').map { IPAddr.new(it.strip) }
+  end
+
   # --- Logs ----------------------------------------------------------------
   config.log_tags = [:request_id]
   config.logger = ActiveSupport::TaggedLogging.logger($stdout)

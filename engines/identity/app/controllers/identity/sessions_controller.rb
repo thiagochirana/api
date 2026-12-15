@@ -3,7 +3,10 @@
 module Identity
   class SessionsController < ApplicationController
     allow_unauthenticated_access only: :create
+    allow_pending_two_factor only: :destroy # sair sem concluir o 2FA (so a propria sessao)
     rate_limit to: 10, within: 3.minutes, only: :create, name: 'login', with: :too_many_requests
+    rate_limit to: 10, within: 15.minutes, only: :create, name: 'login_by_email', by: email_rate_limit_key(:session),
+               with: :too_many_requests
 
     # GET /sessions
     # Sessoes ativas do usuario logado (dispositivos conectados).
@@ -26,7 +29,14 @@ module Identity
     # DELETE /sessions/:id      revoga outra sessao do usuario
     # DELETE /sessions/current  logout
     def destroy
-      session = params[:id] == 'current' ? Current.session : Current.user.sessions.find(params.expect(:id))
+      if params[:id] == 'current'
+        session = Current.session
+      else
+        require_two_factor_login # sessao pendente so encerra a si mesma
+        return if performed?
+
+        session = Current.user.sessions.find(params.expect(:id))
+      end
 
       session.destroy!
       head :no_content

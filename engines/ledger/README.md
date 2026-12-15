@@ -10,6 +10,18 @@ guardados em centavos (`bigint`) com a moeda. Depende só de Rails, money-rails 
 PostgreSQL. Não sabe nada do app: qualquer model pode ser dono das contas
 (`owner`), origem de uma transação (`source`) ou autor dela (`created_by`).
 
+**Todo livro tem dono** (empresa, loja, usuário...): conta sem `owner` é
+inválida e `owner: nil` em relatórios/fechamento levanta `ArgumentError`. Assim
+um esquecimento não mistura dados de clientes diferentes. Para um app de um
+cliente só, libere o livro global:
+
+```ruby
+Ledger.configure { it.allow_global_book = true }   # permite owner: nil
+```
+
+Quando a Ledger ganhar endpoints, autorize pelo dono (Pundit: a conta/transação
+pertence à empresa do usuário) e filtre as consultas por `owner`.
+
 ## Conceitos
 
 | | |

@@ -22,6 +22,17 @@ module Identity
       mail to: @user.email, subject: t('.subject')
     end
 
+    # Alguem tentou se cadastrar com um e-mail que ja tem conta. O cadastro
+    # responde igual nos dois casos (nao revela quem tem conta); o aviso vai
+    # so para o dono do e-mail, com o link de redefinir a senha.
+    def account_exists
+      @user = params[:user]
+      @url = Identity.password_reset_url.call(@user.password_reset_token)
+      @expires_in = Identity.password_reset_ttl
+
+      mail to: @user.email, subject: t('.subject')
+    end
+
     private
 
     # O e-mail sai no idioma da requisicao que o disparou.

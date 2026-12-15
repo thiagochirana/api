@@ -26,8 +26,18 @@ module Identity
     validates :token_digest, presence: true, uniqueness: true
     validates :expires_at, presence: true
 
-    scope :active, -> { where(expires_at: Time.current..) }
-    scope :expired, -> { where(expires_at: ...Time.current) }
+    # Ativa: dentro do prazo maximo e usada ha menos de Identity.session_idle_timeout.
+    scope :active, -> { where(expires_at: Time.current..).and(recently_used) }
+    scope :expired, -> { where(expires_at: ...Time.current).or(where.not(id: recently_used.select(:id))) }
+
+    # Ultimo uso (last_used_at, ou a criacao se nunca foi usada) dentro do prazo de inatividade.
+    def self.recently_used
+      timeout = Identity.session_idle_timeout
+      return all unless timeout
+
+      cutoff = timeout.ago
+      where(last_used_at: cutoff..).or(where(last_used_at: nil, created_at: cutoff..))
+    end
 
     def self.authenticate_by_token(token)
       return if token.blank?
@@ -44,6 +54,12 @@ module Identity
       return if last_used_at&.after?(LAST_USED_PRECISION.ago)
 
       update!(last_used_at: Time.current)
+    end
+
+    # Usuario com 2FA ativo que ainda nao validou um codigo nesta sessao:
+    # login incompleto, a sessao nao acessa a API.
+    def two_factor_pending?
+      two_factor_verified_at.nil? && user.two_factor_enabled?
     end
 
     # 2FA validado nesta sessao ha menos de Identity.two_factor_verification_ttl.

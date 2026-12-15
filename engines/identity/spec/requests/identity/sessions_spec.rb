@@ -11,11 +11,56 @@ RSpec.describe 'Sessions' do
 
       it 'retorna um token que autentica as proximas requisicoes' do
         expect(response).to have_http_status(:created)
-        expect(json[:data]).to include(token: be_present, expires_at: be_present)
+        expect(json[:data]).to include(token: be_present, expires_at: be_present, two_factor_required: false)
         expect(json[:data][:user]).to include(id: user.id)
 
         get '/api/v1/me', headers: { 'Authorization' => "Bearer #{json[:data][:token]}" }
         expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context 'com 2FA ativo' do
+      before do
+        enable_two_factor(user)
+        post '/api/v1/sessions', params: { session: { email: user.email, password: 'password123' } }, as: :json
+      end
+
+      let(:token_headers) { { 'Authorization' => "Bearer #{json[:data][:token]}" } }
+
+      it 'cria uma sessao pendente, que so acessa a API depois do codigo' do
+        expect(json[:data]).to include(two_factor_required: true)
+        headers = token_headers
+
+        get '/api/v1/me', headers: headers
+        expect(response).to have_http_status(:forbidden)
+        expect(json[:code]).to eq('two_factor_required')
+
+        post '/api/v1/two_factor_verification', params: { two_factor_verification: { code: totp_code(user) } },
+                                                headers:, as: :json
+        get '/api/v1/me', headers: headers
+        expect(response).to have_http_status(:ok)
+      end
+
+      it 'depois do login, acoes sensiveis pedem o codigo de novo quando o prazo passa' do
+        headers = { 'Authorization' => "Bearer #{user.sessions.create!(two_factor_verified_at: 1.hour.ago).token}" }
+
+        get '/api/v1/me', headers: headers
+        expect(response).to have_http_status(:ok)
+
+        delete '/api/v1/two_factor', headers: headers
+        expect(response).to have_http_status(:forbidden)
+      end
+
+      it 'a sessao pendente pode sair, mas nao encerrar outras sessoes' do
+        headers = token_headers
+        other = user.sessions.create!(two_factor_verified_at: Time.current)
+
+        delete "/api/v1/sessions/#{other.id}", headers: headers
+        expect(response).to have_http_status(:forbidden)
+
+        delete '/api/v1/sessions/current', headers: headers
+        expect(response).to have_http_status(:no_content)
+        expect(user.sessions.pluck(:id)).to eq([other.id])
       end
     end
 
@@ -94,6 +139,22 @@ RSpec.describe 'Sessions' do
       before { delete "/api/v1/sessions/#{create(:identity_session).id}", headers: }
 
       it_behaves_like 'a problem response', :not_found
+    end
+  end
+
+  describe 'chave do limite de tentativas por e-mail' do
+    let(:key) { Identity::SessionsController.email_rate_limit_key(:session) }
+
+    def key_for(params)
+      controller = Identity::SessionsController.new
+      controller.params = ActionController::Parameters.new(params)
+      controller.instance_exec(&key)
+    end
+
+    it 'usa o hash do e-mail normalizado (nao guarda o e-mail em claro no cache)' do
+      expect(key_for(session: { email: ' Ana@Example.com ' }))
+        .to eq(OpenSSL::Digest::SHA256.hexdigest('ana@example.com'))
+      expect(key_for({})).to eq('blank')
     end
   end
 end

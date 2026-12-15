@@ -17,6 +17,18 @@ RSpec.describe Identity::Mailer do
     end
   end
 
+  describe '#account_exists' do
+    subject(:mail) { described_class.with(user:, locale: 'pt-BR').account_exists }
+
+    it 'avisa o dono do e-mail e manda o link de redefinir a senha' do
+      token = Rack::Utils.parse_query(URI(mail.text_part.body.to_s[%r{https?://\S+}]).query)['token']
+
+      expect(mail.to).to eq([user.email])
+      expect(mail.subject).to eq('Você já tem uma conta')
+      expect(User.find_by_password_reset_token(token)).to eq(user)
+    end
+  end
+
   describe '#password_reset' do
     subject(:mail) { described_class.with(user:, locale: 'en').password_reset }
 

@@ -22,6 +22,13 @@ pt-BR:
         action: "Redefinir senha"
         expiration: "O link vale por %{time} e só pode ser usado uma vez."
         ignore: "Se você não pediu a redefinição, ignore este e-mail: sua senha continua a mesma."
+      account_exists:
+        subject: "Você já tem uma conta"
+        greeting: "Olá!"
+        instructions: "Alguém tentou criar uma conta com este e-mail, mas você já tem uma. Se foi você e não lembra a senha, crie uma nova pelo link abaixo:"
+        action: "Redefinir senha"
+        expiration: "O link vale por %{time} e só pode ser usado uma vez."
+        ignore: "Se não foi você, ignore este e-mail: nada mudou na sua conta."
   activerecord:
     models:
       identity/session:

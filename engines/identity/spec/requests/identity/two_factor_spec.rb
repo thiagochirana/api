@@ -27,7 +27,7 @@ RSpec.describe 'Two factor' do
     context 'com 2FA ja ativo' do
       before do
         enable_two_factor(user)
-        post '/api/v1/two_factor', headers:
+        post '/api/v1/two_factor', headers: auth_headers(user, two_factor_verified: true)
       end
 
       it_behaves_like 'a problem response', :conflict

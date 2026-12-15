@@ -6,6 +6,7 @@ RSpec.describe Identity::ExpiredSessionsCleanupJob do
   it 'apaga so as sessoes expiradas' do
     active = create(:identity_session)
     create(:identity_session, :expired)
+    create(:identity_session, :idle)
 
     described_class.perform_now
 

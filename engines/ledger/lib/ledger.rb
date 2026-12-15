@@ -21,6 +21,11 @@ module Ledger
   # Moeda das contas novas (padrao: Money.default_currency, do money-rails).
   mattr_accessor :default_currency
 
+  # Todo livro tem dono (empresa, loja, usuario...): sem dono, dados de clientes
+  # diferentes cairiam no mesmo livro. true libera o livro global (owner: nil),
+  # para apps de um cliente so.
+  mattr_accessor :allow_global_book, default: false
+
   class << self
     def configure
       yield self
@@ -68,9 +73,12 @@ module Ledger
       Closing.close_fiscal_year!(owner:, year_end:, retained_earnings:, closed_by:)
     end
 
-    # [owner_type, owner_id] de um model (ou [nil, nil]).
+    # [owner_type, owner_id] de um model (ou [nil, nil] no livro global).
     def owner_ref(owner)
-      owner ? [owner.class.polymorphic_name, owner.id] : [nil, nil]
+      return [owner.class.polymorphic_name, owner.id] if owner
+      raise ArgumentError, 'informe o dono do livro (owner:) ou ative Ledger.allow_global_book' unless allow_global_book
+
+      [nil, nil]
     end
 
     private
