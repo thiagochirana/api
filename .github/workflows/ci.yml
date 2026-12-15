@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Ruby (versao do .ruby-version) + cache das gems
         uses: ruby/setup-ruby@v1
@@ -64,7 +64,7 @@ jobs:
       PGPASSWORD: postgres
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Ruby (versao do .ruby-version) + cache das gems
         uses: ruby/setup-ruby@v1
@@ -79,7 +79,7 @@ jobs:
 
       - name: Cobertura
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage
           path: coverage/
