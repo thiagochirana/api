@@ -6,7 +6,7 @@ ruby file: '.ruby-version'
 
 # --- Core -----------------------------------------------------------------
 gem 'bootsnap', require: false
-gem 'pg', '~> 1.1'
+gem 'pg', '~> 1.7'
 gem 'puma', '>= 5.0'
 gem 'rails', '~> 8.1.4'
 gem 'tzinfo-data', platforms: %i[windows jruby]
@@ -19,8 +19,8 @@ gem 'ledger', path: 'engines/ledger' # livro contabil (partidas dobradas, plano 
 # --- API ------------------------------------------------------------------
 gem 'alba', '~> 4.0' # serializacao JSON (app/serializers)
 gem 'argon2', '~> 2.3' # hash de senhas e codigos de recuperacao (Argon2id)
-gem 'money-rails', '~> 3.0'    # valores em Money (centavos + moeda); usada pela engine ledger
-gem 'pagy', '~> 43.0'          # paginacao
+gem 'money-rails', '~> 3.1'    # valores em Money (centavos + moeda); usada pela engine ledger
+gem 'pagy', '~> 43.8'          # paginacao
 gem 'pundit', '~> 2.5'         # autorizacao (app/policies)
 gem 'rack-cors', '~> 3.0'      # CORS (config/initializers/cors.rb)
 gem 'rails-i18n', '~> 8.1'     # traducoes pt-BR do Rails
@@ -36,7 +36,7 @@ gem 'sentry-rails', '~> 7.3'   # ativo so quando SENTRY_DSN estiver definido
 
 # --- Arquivos (Active Storage) --------------------------------------------
 gem 'active_storage_validations', '~> 4.1' # tamanho/formato/quantidade de anexos
-gem 'aws-sdk-s3', '~> 1.236', require: false
+gem 'aws-sdk-s3', '~> 1.249', require: false
 gem 'image_processing', '~> 2.3' # variantes de imagem; 2.x exige o processador explicito:
 gem 'ruby-vips', '~> 2.2', require: false # libvips (Dockerfile); o Active Storage carrega quando precisa
 
